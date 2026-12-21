@@ -1,0 +1,53 @@
+# Two sites, one trace
+
+One visitor message, two websites, two AI agents, one [Sentry](https://sentry.io) trace.
+
+**Karo Desk** helps Kenyan parents check a school's fee letter. When a parent agrees, its agent asks the school's own agent whether the letter is real. Both agents run in the parent's browser, on the parent's own AI key. This repo traces that handoff with Sentry Agent Tracing, shows what was wrong with it, and fixes it.
+
+Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is fictional, and so is every family and letter.
+
+## What is here
+
+| Path | What it is |
+| --- | --- |
+| `tracing/agent-tracing.js` | Turns the agent runtime's events into Sentry spans, in both sites |
+| `tracing/redact.js` | Masks codes, account numbers, phone numbers and PINs before a span is made |
+| `scripts/run.mjs` | Sends 12 real messages through both sites in headless Chrome, on a real model |
+| `scripts/report.mjs` | Works out promised and spent tokens from the same spans Sentry receives |
+| `scripts/tree.mjs` | Prints one trace as a tree |
+| `sites/` | Copies of Karo Desk and Tausi Ridge, with the tracing in them |
+| `runs/` | The results of each measured run |
+
+## How one trace crosses two sites
+
+1. The parent's message opens a new trace: `chat turn`.
+2. Karo Desk's agent, its model calls and its tools are `gen_ai.*` spans under it.
+3. The consent card is a span too (`human.consent`), so the parent's reading time is never blamed on an agent.
+4. The school's agent is fetched and runs in the same page. Its spans sit under `agent.handoff`, tagged with the school's name.
+5. The school's own tools run in a hidden frame on the school's origin. `sentry-trace` and `baggage` normally travel as HTTP headers. Here they travel inside the `postMessage` that calls the tool, and the frame continues the trace.
+
+Browsers have no `AsyncLocalStorage`, so nothing here relies on an "active" span. Every span names its parent.
+
+## Run it
+
+You need Node 22 or later, Google Chrome and an Anthropic API key. A Sentry DSN is optional: without one, the envelopes are only kept in `runs/raw/`.
+
+```sh
+npm install
+cp .env.example .env     # add ANTHROPIC_API_KEY, and SENTRY_DSN if you have one
+npm run build            # bundles the tracing into both sites
+npm test
+node scripts/run.mjs mine --only 0
+node scripts/tree.mjs mine
+```
+
+`npm run dev` serves both sites, so you can click through them yourself.
+
+The page never holds the real key. A small relay on this computer adds it. Chrome must be able to open `*.localhost` addresses, which it does by default.
+
+## Credits and licence
+
+- The agent runtime in `sites/*/runtime` is a changed copy of [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) (Apache 2.0). `sites/*/runtime/README.md` lists the changes made before this repo. This repo's changes are in its own commits.
+- Karo Desk and Tausi Ridge were started on 21 December 2026 by the same author. They are here as they were that day, so the first commit has the bugs the traces found.
+- Everything here is under the Apache License 2.0 (`LICENSE.txt`).
+- Built with help from Claude Code.

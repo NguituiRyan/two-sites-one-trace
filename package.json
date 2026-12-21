@@ -3,7 +3,7 @@
   "private": true,
   "type": "module",
   "description": "Tracing one agent run across two websites with Sentry Agent Tracing.",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "engines": {
     "node": ">=22"
   },

@@ -139,25 +139,30 @@ export class ActionBridgeClient {
   }
 }
 
-export async function registerRemoteActions(registry, scope, manifest) {
+export async function registerRemoteActions(registry, scope, manifest, traceParent) {
   if (!manifest.actions) return;
   if (manifest.actions.version !== 1) throw new Error("Unsupported action protocol.");
   const url = sameOriginAsset(scope.base, manifest.actions.bridge);
   registry.remoteLoads ||= new Map();
   const key = `${scope.base}::${scope.network}`;
   if (registry.remoteLoads.has(key)) return registry.remoteLoads.get(key);
-  const loading = discoverRemoteActions(registry, scope, url, manifest.brand);
+  const loading = discoverRemoteActions(registry, scope, url, manifest.brand, traceParent);
   registry.remoteLoads.set(key, loading);
   try { await loading; } catch (error) { registry.remoteLoads.delete(key); throw error; }
   finally { registry.onChange?.(); }
 }
 
-async function discoverRemoteActions(registry, scope, url, brand) {
+async function discoverRemoteActions(registry, scope, url, brand, traceParent) {
   const client = new ActionBridgeClient(url, brand);
   const registered = [];
   try {
+    const opened = globalThis.__agentTracing?.frame(traceParent, new URL(url).host);
     try { await client.connect(); }
-    catch { await client.connect(true); } // explicit user-opened fallback for framing restrictions
+    catch { // explicit user-opened fallback for framing restrictions
+      opened?.end();
+      const asked = globalThis.__agentTracing?.frame(traceParent, new URL(url).host, "window");
+      try { await client.connect(true); } finally { asked?.end(); }
+    } finally { opened?.end(); }
     const catalog = await client.request("catalog");
     if (!Array.isArray(catalog) || catalog.length > 100) throw new Error("Invalid remote action catalog.");
     if (!catalog.length) registry.discoveryIssues.push({ ...scope, page: "Remote action bridge", reason: "No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only." });

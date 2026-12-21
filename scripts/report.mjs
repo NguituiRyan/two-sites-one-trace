@@ -43,13 +43,18 @@ export function report(name) {
   // The seconds each hidden frame under a handoff took to open.
   const under = (s, top) => { for (let p = byId.get(s.parent); p; p = byId.get(p.parent)) if (p.id === top.id) return true; return false; };
   const framesIn = (h) => spans.filter((s) => s.op === "agent.frame.open" && s.trace === h.trace && under(s, h)).map((s) => s.seconds);
+  const clerkIn = (h) => spans.filter((s) => s.op === "gen_ai.invoke_agent" && s.name.endsWith("admissions_clerk") && s.trace === h.trace).map((s) => s.data["spend.total"] || 0);
+  const replyOf = (h) => spans.filter((s) => s.op === "gen_ai.chat" && byId.get(s.parent)?.parent === h.id).map((s) => s.data["gen_ai.output.messages"] || "").join("");
   const handoffs = spans.filter((s) => s.op === "agent.handoff").map((h) => ({
     trace: h.trace, promised: h.data["handoff.promised"], limit: h.data["handoff.limit"], spent: h.data["spend.total"], in: h.data["spend.in"], out: h.data["spend.out"],
-    calls: h.data["spend.model_calls"], times: h.data["handoff.times_promise"], seconds: round(h.seconds), frameSeconds: round(sum(framesIn(h))), frames: framesIn(h).length, stopped: h.data["handoff.stopped"],
+    calls: h.data["spend.model_calls"], times: h.data["handoff.times_promise"], seconds: round(h.seconds), frameSeconds: round(sum(framesIn(h))), frames: framesIn(h).length,
+    // Questions the school's agent put to its own clerk, what they cost, and whether an account
+    // number (masked in the trace) stood in the text the school sent back for a model to read.
+    clerk: sum(clerkIn(h)), account: replyOf(h).includes("[account]"), stopped: h.data["handoff.stopped"],
   }));
   const runs = spans.filter((s) => s.op === "ui.chat.turn").map((r) => ({
     trace: r.trace, input: r.data["chat.input"], seconds: round(r.seconds), spent: r.data["spend.total"], own: r.data["spend.own_site"], others: r.data["spend.other_sites"],
-    calls: r.data["spend.model_calls"], humanMs: r.data["human.wait_ms"], silent: r.data["chat.silent"], spans: spans.filter((s) => s.trace === r.trace).length,
+    calls: r.data["spend.model_calls"], humanMs: r.data["human.wait_ms"], silent: r.data["chat.silent"], unanswered: r.data["chat.unanswered"], spans: spans.filter((s) => s.trace === r.trace).length,
     // Did the span from the school's own origin arrive, and does its parent exist in this trace?
     schoolFrame: spans.some((s) => s.trace === r.trace && s.origin.includes("tausi") && byId.has(s.parent)),
   }));
@@ -59,8 +64,10 @@ export function report(name) {
     totals: {
       traces: new Set(spans.map((s) => s.trace)).size, spans: spans.length,
       chatSpans: chats.length, input: sum(chats.map((s) => s.data["gen_ai.usage.input_tokens"] || 0)), output: sum(chats.map((s) => s.data["gen_ai.usage.output_tokens"] || 0)),
-      handoffSpend: range(handoffs.map((h) => h.spent)), timesPromise: range(handoffs.map((h) => h.times).filter(Boolean)), handoffSeconds: range(handoffs.map((h) => h.seconds)), frameSecondsPerHandoff: range(handoffs.map((h) => h.frameSeconds)),
+      handoffSpend: range(handoffs.map((h) => h.spent)), handoffsThatAskedTheClerk: handoffs.filter((h) => h.clerk).length, clerkShareOfHandoffSpend: round(sum(handoffs.map((h) => h.clerk)) / (sum(handoffs.map((h) => h.spent)) || 1), 3),
+      handoffsWithAnAccountNumberInTheText: handoffs.filter((h) => h.account).length, timesPromise: range(handoffs.map((h) => h.times).filter(Boolean)), handoffSeconds: range(handoffs.map((h) => h.seconds)), frameSecondsPerHandoff: range(handoffs.map((h) => h.frameSeconds)),
       turnSeconds: range(runs.map((r) => r.seconds)), shareSpentByOtherSite: round(sum(runs.map((r) => r.others || 0)) / (sum(runs.map((r) => r.spent || 0)) || 1), 3),
+      unansweredTurns: runs.filter((r) => r.unanswered).length, askedToOpenAWindow: spans.filter((s) => s.op === "human.window").length,
       silentTurns: runs.filter((r) => r.silent).length, turnsWithSchoolFrameSpan: runs.filter((r) => r.schoolFrame).length,
     },
   };

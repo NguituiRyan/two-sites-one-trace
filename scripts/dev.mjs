@@ -20,9 +20,11 @@ export const KARO = "http://karo.localhost:8192";
 export const TAUSI = "http://tausi.localhost:8193";
 export const MODEL_RELAY = "http://127.0.0.1:8198/v1";
 const TUNNEL = "http://127.0.0.1:8199/tunnel";
+// SITES names another copy of the sites folder, such as an older release to measure again.
+const DIR = path.resolve(process.env.SITES || path.join(ROOT, "sites"));
 const SITES = [
-  { name: "karo", dir: path.join(ROOT, "sites", "karo"), port: 8192 },
-  { name: "tausi-ridge", dir: path.join(ROOT, "sites", "tausi-ridge"), port: 8193 },
+  { name: "karo", dir: path.join(DIR, "karo"), port: 8192 },
+  { name: "tausi-ridge", dir: path.join(DIR, "tausi-ridge"), port: 8193 },
 ];
 const TYPES = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".mjs": "text/javascript; charset=utf-8",
@@ -39,7 +41,7 @@ export function env(name) {
   return line ? line.slice(name.length + 1).trim() : "";
 }
 
-const release = () => JSON.parse(readFileSync(path.join(ROOT, "release.json"), "utf8")).release;
+const release = () => JSON.parse(readFileSync(path.join(DIR, "release.json"), "utf8")).release;
 // With no DSN the page still builds real envelopes; the tunnel then only keeps its copy.
 const dsn = () => env("SENTRY_DSN") || "https://0123456789abcdef0123456789abcdef@o0.ingest.sentry.io/0";
 const cors = { "Access-Control-Allow-Origin": "*", "Access-Control-Allow-Headers": "*", "Access-Control-Allow-Methods": "GET, POST, OPTIONS" };
@@ -65,6 +67,8 @@ async function serveSite(site, req, res) {
     return res.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control": "no-store" }).end(`globalThis.__TRACING__ = ${JSON.stringify(config)};`);
   }
   if (name.startsWith("/api/")) return serveFunction(site, name, req, res);
+  // SLOW_FRAME_MS makes the school's hidden frame slow, as on a busy or weak computer.
+  if (name === "/bridge/action-bridge.html" && process.env.SLOW_FRAME_MS) await new Promise((r) => setTimeout(r, Number(process.env.SLOW_FRAME_MS)));
   let file = path.join(site.dir, name);
   try {
     if ((await stat(file)).isDirectory()) file = path.join(file, "index.html");

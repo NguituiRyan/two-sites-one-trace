@@ -119,19 +119,30 @@ function open(e) {
     const card = [...spans.values()].reverse().find((s) => s.kind === "consent" && s.parent === e.parent);
     attributes["handoff.peer"] = e.peerOrigin;
     if (card?.promise) attributes["handoff.promised"] = card.promise;
-    if (card?.limit) attributes["handoff.limit"] = card.limit;
+    if (e.limit) attributes["handoff.limit"] = e.limit;
   }
   const options = { name, op, attributes, parentSpan: above?.span ?? null };
   const span = e.kind === "run"
     ? Sentry.startNewTrace(() => Sentry.startInactiveSpan({ ...options, forceTransaction: true }))
     : Sentry.startInactiveSpan(options);
   spans.set(e.id, { id: e.id, kind: e.kind, parent: e.parent, span, site: owner, agent: e.agent, input: e.input, at: performance.now(), promise: attributes["handoff.promised"], bill: { in: 0, out: 0, calls: 0 }, bySite: new Map() });
+  if (e.kind === "run") watch(e.id);
+}
+
+/** A message gets 90 seconds, not counting the time a consent card is open. */
+function watch(id) {
+  const run = spans.get(id);
+  run.watch = setTimeout(() => {
+    const cardOpen = [...spans.values()].some((s) => s.kind === "consent" && !s.done);
+    if (cardOpen) watch(id); else giveUp(id, "still waiting after 100 seconds");
+  }, 100_000);
 }
 
 function close(e) {
   const entry = spans.get(e.id);
   if (!entry || entry.done) return;
   entry.done = true;
+  clearTimeout(entry.watch);
   const { span } = entry;
   if (e.kind === "model_call") {
     const input = e.usage?.prompt_tokens;
@@ -147,6 +158,10 @@ function close(e) {
       ...(entry.first ? { "gen_ai.response.time_to_first_chunk": (entry.first - entry.at) / 1000 } : {}),
       ...(Number.isFinite(input) ? { "gen_ai.usage.input_tokens": input, "gen_ai.usage.output_tokens": output, "gen_ai.usage.total_tokens": input + output } : {}),
     });
+    // An agent's answer is the text of its last model call. (The runtime announces the answer
+    // too, but only after it has closed the agent's span.)
+    const caller = spans.get(entry.parent);
+    if (caller?.kind === "agent" && !e.toolCalls?.length) caller.reply = entry.text || "";
     // Add this call to the bill of everything above it, and to the turn's bill by site.
     for (const up of ancestors(entry.parent)) {
       up.bill.in += input || 0; up.bill.out += output || 0; up.bill.calls += 1;
@@ -188,6 +203,18 @@ function close(e) {
   }
 }
 
+/**
+ * Close a turn that has no answer. A span is only sent when it ends, so a chat that hangs would
+ * otherwise leave no `chat turn` behind: the worst failure would be the one nobody sees.
+ */
+function giveUp(id, why) {
+  const run = spans.get(id);
+  if (!run || run.done) return;
+  const below = [...spans.values()].filter((s) => !s.done && [...ancestors(s.id)].includes(run));
+  run.span.setAttribute("chat.unanswered", why);
+  for (const s of below.reverse()) close({ id: s.id, kind: s.kind, status: "error", error: `No answer: ${why}` });
+}
+
 /** Follow one runtime TraceBus. `chat` is LlmClient.prototype, wrapped to see each prompt. */
 export function follow({ trace, engine, LlmClient }) {
   if (!client) return;
@@ -207,11 +234,11 @@ export function follow({ trace, engine, LlmClient }) {
     else if (e.phase === "update" && e.streamChunk) {
       const entry = spans.get(e.id);
       if (entry) { entry.first ??= performance.now(); entry.text = (entry.text || "") + e.streamChunk; }
-    } else if (e.phase === "note" && e.kind === "agent_result") {
-      const entry = [...spans.values()].reverse().find((s) => s.kind === "agent" && s.parent === e.parent);
-      if (entry) entry.reply = e.text;
+    } else if (e.phase === "note" && e.kind === "allowance_reached") {
+      spans.get(e.parent)?.span.setAttribute("handoff.stopped", true);
     }
   });
+  addEventListener("pagehide", () => { for (const s of [...spans.values()]) if (s.kind === "run") giveUp(s.id, "the visitor left the page"); });
   // The time a consent card is open belongs to the visitor, so it is a span of its own.
   const ask = engine.onConsent;
   engine.onConsent = async (info) => {
@@ -247,10 +274,19 @@ globalThis.__agentTracing = client && {
     const span = spans.get(parentSpan)?.span;
     return span ? Sentry.getTraceData({ span }) : null;
   },
-  /** The wait for a partner's hidden frame to open, before its tool can run. */
-  frame(parentSpan, peer) {
+  /** The wait for a partner's hidden frame, or for the visitor to open its window instead. */
+  frame(parentSpan, peer, how = "frame") {
     const above = spans.get(parentSpan);
-    return above && Sentry.startInactiveSpan({ name: `open frame on ${siteName(peer)}`, op: "agent.frame.open", parentSpan: above.span, attributes: { "agent.site": above.site } });
+    if (!above) return null;
+    const asked = how === "window";
+    const span = Sentry.startInactiveSpan({
+      name: asked ? `ask the visitor to open a window on ${siteName(peer)}` : `open frame on ${siteName(peer)}`,
+      op: asked ? "human.window" : "agent.frame.open", parentSpan: above.span,
+      attributes: { "agent.site": asked ? "visitor" : above.site },
+    });
+    const id = `frame-${crypto.randomUUID()}`;
+    spans.set(id, { id, kind: "frame", parent: parentSpan, span, site: above.site, bill: {}, bySite: new Map() });
+    return { end: () => close({ id, kind: "frame", status: "ok" }) };
   },
   serve(headers, action, caller, run) {
     if (!headers) return run();

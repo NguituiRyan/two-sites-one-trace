@@ -5,3 +5,5 @@ runs/raw/
 *.log
 video/out/
 runs/smoke.json
+runs/slow-frame.json
+runs/*.log

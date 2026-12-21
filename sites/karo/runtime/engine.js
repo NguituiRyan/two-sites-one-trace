@@ -493,7 +493,7 @@ export class Engine {
         toolBundle: manifest.coded_tools?.bundle ? resolveUrl(base, manifest.coded_tools.bundle) : null,
       };
       const { network, bundleUrl, integrity, llm } = await this._compile(base, manifest, entry);
-      await registerRemoteActions(this.actions, { base, network: network.name }, manifest);
+      await registerRemoteActions(this.actions, { base, network: network.name }, manifest, fetchSpan);
       this.trace.end(fetchSpan, { network: network.name, fetchedUrls, peerOrigin: hostOf(origin), brand: manifest.brand });
       session = new Session(this, { network, base, bundleUrl, integrity, manifest, llm, fetchedUrls, brand: manifest.brand });
       this.registry.set(origin, lastSeg, session);

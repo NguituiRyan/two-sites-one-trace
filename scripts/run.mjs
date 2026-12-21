@@ -142,6 +142,9 @@ export async function turn(page, say, { decline = false, onCard } = {}) {
     reply: await page.eval(`${bots}.slice(${before}).map((m) => m.innerText).join("\\n---\\n")`),
     schoolResult: await page.eval(`document.querySelector("#school-result")?.innerText.slice(0, 200) || ""`),
     timedOut: Date.now() - started >= TURN_MS,
+    // A dialog left open that this visitor did not expect, and what the status line said.
+    dialog: await page.eval(`document.querySelector("dialog[open]")?.innerText || ""`),
+    status: await page.eval(`document.querySelector(".ns-turn-status, .ns-status")?.innerText || ""`),
   };
 }
 
