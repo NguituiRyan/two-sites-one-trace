@@ -1,0 +1,120 @@
+/* Tausi Ridge Senior School (fictional): maroon and gold, like a school crest. */
+:root {
+  --ink: #2a1b22;
+  --ink-soft: #4d3a42;
+  --muted: #6d5c63;
+  --paper: #faf7f2;
+  --card: #ffffff;
+  --line: #e6ddd2;
+  --line-soft: #f2ece4;
+  --maroon: #6b1f3a;
+  --maroon-dark: #521630;
+  --gold: #e7c873;
+  --gold-wash: #fbf3dc;
+  --red-ink: #9b2420;
+  --radius: 14px;
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 80px; }
+body { margin: 0; font: 16px/1.55 var(--sans); color: var(--ink); background: var(--paper); -webkit-font-smoothing: antialiased; }
+a { color: var(--maroon); }
+a:hover { color: var(--maroon-dark); }
+h1, h2, h3 { font-family: var(--serif); line-height: 1.2; margin: 0 0 10px; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.5rem); }
+h2 { font-size: 1.35rem; }
+h3 { font-size: 1.08rem; }
+p { margin: 0 0 10px; }
+code { font-family: var(--mono); font-size: 0.9em; }
+.small { font-size: 0.88rem; }
+.muted { color: var(--muted); }
+.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 0 20px; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--ink); color: #fff; padding: 8px 12px; border-radius: 8px; z-index: 20; }
+.skip:focus { left: 8px; }
+
+.demo-banner { margin: 0; padding: 8px 20px; background: var(--gold-wash); border-bottom: 1px solid var(--gold); font-size: 0.88rem; text-align: center; }
+.top { position: sticky; top: 0; z-index: 10; background: var(--maroon); color: #fff; }
+.top-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 64px; }
+.brand { display: flex; align-items: center; gap: 10px; color: #fff; text-decoration: none; }
+.brand:hover { color: #fff; }
+.brand span { display: flex; flex-direction: column; line-height: 1.2; }
+.brand strong { font-family: var(--serif); font-size: 1.15rem; }
+.brand small { color: var(--gold); font-size: 0.78rem; }
+.top-nav { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
+.top-nav a { color: #f6e9ee; text-decoration: none; padding: 6px 10px; border-radius: 8px; font-size: 0.92rem; }
+.top-nav a:hover { background: var(--maroon-dark); color: #fff; }
+
+.layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, 420px); gap: 22px; align-items: start; padding: 22px 20px 40px; }
+.main { display: grid; gap: 18px; min-width: 0; }
+.main:focus { outline: none; }
+.side { position: sticky; top: 76px; max-height: calc(100vh - 88px); overflow-y: auto; overscroll-behavior: contain; border-radius: var(--radius); }
+.card, .hero { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 22px; }
+.hero { border-top: 5px solid var(--gold); }
+.eyebrow { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.78rem; color: var(--maroon); font-weight: 700; margin-bottom: 6px; }
+
+.persona { border: 1px dashed var(--line); border-radius: 10px; padding: 10px 14px; margin: 14px 0 0; display: flex; flex-wrap: wrap; gap: 6px 18px; }
+.persona legend { font-weight: 700; font-size: 0.85rem; padding: 0 4px; }
+.persona label { display: flex; align-items: center; gap: 6px; min-height: 32px; }
+.persona p { flex-basis: 100%; margin: 0; }
+
+button { font: inherit; cursor: pointer; border-radius: 10px; padding: 10px 16px; min-height: 44px; }
+button.primary { background: var(--maroon); color: #fff; border: 1px solid var(--maroon); }
+button.primary:hover { background: var(--maroon-dark); }
+button.secondary { background: #fff; color: var(--maroon); border: 1px solid var(--maroon); }
+button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+
+.letter { margin-top: 14px; border: 1px solid var(--line); border-left: 6px solid var(--maroon); border-radius: 10px; padding: 18px; background: #fffdf9; }
+.letter header { display: flex; gap: 12px; align-items: center; border-bottom: 1px solid var(--line); padding-bottom: 10px; margin-bottom: 12px; }
+.letter-school { font-family: var(--serif); font-weight: 700; font-size: 1.1rem; margin: 0; }
+.letter-school span { color: var(--muted); font-weight: 400; font-size: 0.9rem; }
+.letter-facts, .account { display: grid; grid-template-columns: max-content 1fr; gap: 4px 14px; margin: 0 0 12px; }
+.letter-facts dt, .account dt { color: var(--muted); font-size: 0.9rem; }
+.letter-facts dd, .account dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+.code { font-family: var(--mono); letter-spacing: 0.04em; background: var(--gold-wash); padding: 0 6px; border-radius: 6px; justify-self: start; }
+
+.fees { width: 100%; border-collapse: collapse; margin: 8px 0 10px; }
+.fees th, .fees td { padding: 8px 10px; border-bottom: 1px solid var(--line-soft); text-align: left; }
+.fees td { text-align: right; font-variant-numeric: tabular-nums; }
+.fees thead th:last-child { text-align: right; }
+.fees tr.total th, .fees tr.total td { font-weight: 700; border-top: 2px solid var(--ink); border-bottom: none; }
+.bring { columns: 2; padding-left: 20px; margin: 0; }
+.bring li { break-inside: avoid; margin-bottom: 4px; }
+.warn { background: var(--gold-wash); border-left: 4px solid var(--gold); padding: 8px 12px; border-radius: 6px; font-weight: 600; }
+
+.side .assistant { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; }
+.assistant h2 { font-size: 1.25rem; margin-bottom: 6px; }
+.assistant-note { margin-top: 12px; background: var(--paper); border-radius: 10px; padding: 8px 12px; font-size: 0.82rem; color: var(--ink-soft); }
+.assistant-note summary { cursor: pointer; font-weight: 600; color: var(--maroon); }
+.assistant-note p { margin: 8px 0 0; }
+
+.foot { border-top: 1px solid var(--line); padding: 22px 0 30px; color: var(--muted); font-size: 0.85rem; }
+.foot-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 12px; }
+.foot-row p { margin: 0; max-width: 70ch; }
+.credit a { color: var(--muted); }
+
+@media (max-width: 980px) {
+  .layout { grid-template-columns: minmax(0, 1fr); }
+  .side { position: static; max-height: none; overflow: visible; }
+}
+@media (max-width: 760px) {
+  .top-row { flex-direction: column; align-items: flex-start; padding: 8px 0; gap: 6px; }
+  .top { position: static; }
+  .layout { padding: 16px 12px 32px; }
+  .wrap { padding: 0 12px; }
+  .card, .hero { padding: 16px; }
+  .bring { columns: 1; }
+}
+@media (max-width: 420px) {
+  .letter-facts, .account { grid-template-columns: 1fr; gap: 0; }
+  .letter-facts dd, .account dd { margin-bottom: 6px; }
+}
+
+/* The runtime's confirmation dialog. */
+.assistant-review { color: var(--ink); }
+.assistant-review h2 { margin: 0 0 10px; }
+.assistant-review button { font: inherit; font-weight: 600; min-height: 44px; padding: 10px 18px; margin: 8px 8px 0 0; border-radius: 10px; border: 1px solid var(--maroon); background: var(--maroon); color: #fff; cursor: pointer; }
+.assistant-review .assistant-decline { background: #fff; color: var(--ink); border-color: var(--line); }

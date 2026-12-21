@@ -1,0 +1,4 @@
+Bundled license information:
+
+@sentry/core/build/esm/chunks/cacheOrigin.js:
+  /*! __SENTRY_SDK_SOURCE__ */

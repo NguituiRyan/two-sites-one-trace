@@ -1,0 +1,18 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "tausi_ridge",
+      "front_man": "school_office",
+      "aliases": [
+        "tausi_ridge",
+        "school_office"
+      ],
+      "url": "tausi_ridge"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

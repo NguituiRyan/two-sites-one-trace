@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tausi Ridge Senior School (fictional) — Grade 10 admissions 2027</title>
+  <meta name="description" content="A fictional demo school's agentic website: Grade 10 reporting for 2027, the official fee structure and payment account, and letter checks for a parent's fee-check site.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+  <script src="./tracing/config.js"></script>
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to admissions</a>
+  <p class="demo-banner" role="note"><strong>Fictional demo school.</strong> Tausi Ridge Senior School does not exist. It shows how a school's own agentic site can confirm an admission letter for a parent's fee checker, such as <a class="karo-link" href="https://karo-desk.vercel.app/">Karo Desk</a>.</p>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Tausi Ridge Senior School home">
+        <img src="./favicon.svg" width="40" height="40" alt="">
+        <span><strong>Tausi Ridge Senior School</strong><small>Public senior school · Category A boarding · fictional</small></span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#reporting">Reporting</a>
+        <a href="#fees-h">Fees</a>
+        <a href="#pay">Paying fees</a>
+        <a href="#assistant">Ask the school</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="wrap layout">
+    <main id="main" class="main" tabindex="-1">
+      <section class="hero">
+        <p class="eyebrow">Grade 10 admissions, January 2027</p>
+        <h1>Karibu, Grade 10 class of 2027.</h1>
+        <p>Grade 10 learners report on <strong class="reporting-day"></strong>. Bring your admission letter, certified by your junior school.</p>
+        <fieldset class="persona">
+          <legend>Demo sign-in</legend>
+          <label><input type="radio" name="persona" value="parent" checked> Parent of a Grade 10 learner</label>
+          <label><input type="radio" name="persona" value="bursar"> School bursar</label>
+          <p id="signed-in" class="small muted" aria-live="polite"></p>
+        </fieldset>
+      </section>
+
+      <section id="parent-view" class="card" aria-labelledby="letter-h">
+        <h2 id="letter-h">Your child's admission letter</h2>
+        <p>Your child's letter carries an admission number and a letter check code. A fee checker such as <a class="karo-link" href="https://karo-desk.vercel.app/">Karo Desk</a> can ask this site, with your OK, whether a letter is genuine and which account is ours. Type the two codes into the fee checker's page, never into a chat.</p>
+        <button type="button" id="show-letter" class="primary">Show my child's letter</button>
+        <article id="letter" class="letter" hidden aria-labelledby="letter-title">
+          <header>
+            <img src="./favicon.svg" width="44" height="44" alt="">
+            <div>
+              <p class="letter-school">Tausi Ridge Senior School <span>(fictional)</span></p>
+              <p class="small">P.O. Box 0000, Tausi Ridge · Office hours Monday to Friday, 8.00 am to 5.00 pm</p>
+            </div>
+          </header>
+          <h3 id="letter-title">Grade 10 admission, 2027</h3>
+          <dl class="letter-facts">
+            <dt>Learner</dt><dd><span id="letter-learner"></span> <span class="muted">(made up)</span></dd>
+            <dt>Admission number</dt><dd class="code" id="letter-number"></dd>
+            <dt>Letter check code</dt><dd class="code" id="letter-code"></dd>
+            <dt>Pathway</dt><dd id="letter-pathway"></dd>
+            <dt>Dormitory</dt><dd id="letter-dorm"></dd>
+            <dt>Reporting</dt><dd class="reporting-day"></dd>
+          </dl>
+          <p>Fees for 2027 are as in the fee structure on this site: KES 53,554 a year, the Ministry of Education's maximum for a Category A boarding school. Pay only into:</p>
+          <dl id="letter-account" class="account"></dl>
+          <p class="small">The school never asks for fees to be paid to a personal phone number or another account. If anyone sends you different payment details, call the school office.</p>
+          <button type="button" id="hide-letter" class="secondary">Hide the letter</button>
+        </article>
+      </section>
+
+      <section id="bursar-view" class="card" aria-labelledby="bursar-h" hidden>
+        <h2 id="bursar-h">Bursar's desk</h2>
+        <p>Before letters go out, check the fee structure against the Ministry's 2027 caps. Ask the assistant: <em>Is our fee structure within the Ministry's caps?</em> It asks, with your OK, <a class="karo-link" href="https://karo-desk.vercel.app/">Karo Desk</a>'s public fee checker, <code>ke_school_fees</code>, which runs the same tested code parents use.</p>
+        <p class="small muted">When a parent's fee checker asks this site to verify a letter, the admission number and check code arrive as private context, and the official fees, account and reporting date go back the same way. No AI model reads them.</p>
+      </section>
+
+      <section id="reporting" class="card" aria-labelledby="reporting-h">
+        <h2 id="reporting-h">Reporting day</h2>
+        <p><strong class="reporting-day"></strong></p>
+        <h3>What to bring</h3>
+        <ul id="bring" class="bring"></ul>
+      </section>
+
+      <section class="card" aria-labelledby="fees-h">
+        <h2 id="fees-h">Fees for 2027</h2>
+        <p>What parents pay a year, by vote head. The government also pays KES 22,244 a learner a year (capitation), which covers tuition: parents pay no tuition.</p>
+        <table id="fees" class="fees">
+          <thead><tr><th scope="col">Vote head</th><th scope="col">KES a year</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p class="small">By term: <span id="terms"></span>.</p>
+        <p class="small muted">Source: Ministry of Education, Guidelines on Implementation of Free Day Secondary Education Funds for 2027 (circular MOE.HQS/3/13/3, 3 Dec 2026), Category A boarding.</p>
+      </section>
+
+      <section id="pay" class="card" aria-labelledby="pay-h">
+        <h2 id="pay-h">Paying fees</h2>
+        <p>Pay only into the school's boarding account, at the bank, and keep the official receipt.</p>
+        <dl id="account" class="account"></dl>
+        <p class="warn">The school never asks for fees to be paid to a personal phone number or another account.</p>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="Assistant">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the school</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <details class="assistant-note">
+          <summary>What the assistant sends, and to whom</summary>
+          <p>Your messages and this page's public fee figures go to the AI provider you choose in AI model settings. Names, admission numbers and check codes never do.</p>
+          <p>The assistant asks before it contacts another site. With no key, a scripted demo model on this site walks through the same agents and tools.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Tausi Ridge Senior School is a fictional demo school for <a class="karo-link" href="https://karo-desk.vercel.app/">Karo Desk</a>. Its learners, bank and account are made up.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Karo Desk — check a Grade 10 admission letter before you pay</title>
+  <meta name="description" content="An open agentic website for Kenyan parents: checks a public senior school's Grade 10 fee structure against the Ministry of Education's fee rules, verifies the letter and its payment details with the school's own site, plans the reporting-day budget and finds bursaries.">
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./assistant.css">
+  <script src="./tracing/config.js"></script>
+  <script type="module" src="./js/app.js"></script>
+  <script type="module" src="./site.js"></script>
+</head>
+<body>
+  <a class="skip" href="#desk">Skip to the fee check</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Karo Desk home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#2b3a8f"/><path d="M9 3v26" stroke="#d9534f" stroke-width="2"/><path d="M13 10h11M13 15h11M13 20h7" stroke="#e9ecfa" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="22" r="4.2" fill="#f2a93b"/></svg>
+        <span>Karo Desk</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#desk">Check fees</a>
+        <a href="#school-check">Check with the school</a>
+        <a href="#budget">Budget</a>
+        <a href="#help">Bursaries</a>
+        <a href="#rules">Rules</a>
+        <a class="ask-link" href="#assistant">Ask the desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow" id="hero-eyebrow">Grade 10 reporting, January 2027 · public senior schools</p>
+      <h1>Check the admission letter before you pay a shilling.</h1>
+      <p class="lede">Karo Desk reads the fee structure on your child's Grade 10 admission letter and checks every line against the Ministry of Education's fee rules. Its assistant asks the school's own site, with your OK, whether the letter and the account it tells you to pay into are real. Then it plans what you need by reporting day and finds help with fees.</p>
+      <ul class="promises">
+        <li><strong>Never pays, never collects.</strong> Karo Desk takes no money and never asks for a PIN, password or card.</li>
+        <li><strong>Code does the sums.</strong> Every cap and total comes from this page's own code and the Ministry's published figures, not from AI.</li>
+        <li><strong>Your key, your browser.</strong> The assistant runs in your browser on the AI provider you choose.</li>
+      </ul>
+    </div>
+  </section>
+
+  <div class="wrap layout">
+    <main id="desk" class="desk" tabindex="-1">
+      <section class="card" aria-labelledby="step1">
+        <div class="card-head">
+          <span class="step">1</span>
+          <div>
+            <h2 id="step1">The admission letter</h2>
+            <p class="muted">Copy the school's fee structure from the letter: each vote head and its yearly amount. Or paste the table, or try a sample.</p>
+          </div>
+        </div>
+        <div class="samples" role="group" aria-label="Sample letters">
+          <span class="muted small">Try a sample (made-up families):</span>
+          <button type="button" class="chip" data-sample="achieng">Achieng · boarding, extra levies</button>
+          <button type="button" class="chip" data-sample="baraka">Baraka · day school</button>
+          <button type="button" class="chip ghost" id="new-check">Start over</button>
+        </div>
+
+        <form id="school-form" class="grid-form" autocomplete="off">
+          <label>School
+            <select id="school-site"></select>
+          </label>
+          <label class="other-name">School name (as on the letter)
+            <input id="school-name" maxlength="80" placeholder="e.g. a school not on the list">
+          </label>
+          <label class="wide">School category (on the letter or the placement)
+            <select id="category"></select>
+          </label>
+        </form>
+
+        <h3 style="margin: 16px 0 6px;">Fee structure, per year</h3>
+        <div class="table-scroll">
+          <table class="lines" id="fee-lines">
+            <thead><tr><th scope="col">Vote head on the letter</th><th scope="col">KES per year</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="lines-actions">
+          <button type="button" class="link-button" id="add-line">+ Add a line</button>
+          <details class="paste">
+            <summary class="link-button">Paste the fee table instead</summary>
+            <label>One line per vote head, for example "Boarding equipment and stores 30,000"
+              <textarea id="paste-box" maxlength="4000" spellcheck="false"></textarea>
+            </label>
+            <button type="button" class="secondary" id="paste-read">Read these lines</button>
+            <p class="small muted" id="paste-status"></p>
+          </details>
+        </div>
+
+        <h3 style="margin: 18px 0 6px;">Where the letter says to pay</h3>
+        <form id="pay-form" class="grid-form" autocomplete="off">
+          <label>Bank (as on the letter)
+            <input id="pay-bank" maxlength="60">
+          </label>
+          <label>Account number (as on the letter)
+            <input id="pay-account" maxlength="30" inputmode="numeric" class="code-input">
+          </label>
+        </form>
+        <p class="source-note">Karo Desk never pays. It only compares these details with the school's own record (step 2).</p>
+      </section>
+
+      <section class="card" id="school-check" aria-labelledby="step2">
+        <div class="card-head">
+          <span class="step">2</span>
+          <div>
+            <h2 id="step2">Check the letter with the school <span class="tag">agent-to-agent</span></h2>
+            <p class="muted">Fake admission letters and fake school accounts appear every January. Ask the school's own agentic site whether this letter is real and which account is the school's.</p>
+          </div>
+        </div>
+        <div class="panel-row">
+          <label>Admission number (on the letter)
+            <input id="admission-number" class="code-input" autocomplete="off" spellcheck="false" maxlength="24" placeholder="e.g. TRS/G10/27/0000">
+          </label>
+          <label>Letter check code (on the letter)
+            <input id="check-code" class="code-input" autocomplete="off" spellcheck="false" maxlength="12" placeholder="e.g. TR-XXXX">
+          </label>
+        </div>
+        <p class="small">Type these here, never in the chat. Then ask the assistant: <em>Check this letter with the school.</em> It asks before contacting the school's site, and the two codes and the school's record travel as private context: no AI model reads them. Only schools with their own agentic site can answer. <a id="school-link" href="#" target="_blank" rel="noopener">Open the fictional school's site (Tausi Ridge)</a> to see a demo letter.</p>
+        <div id="school-result" class="school-result waiting" aria-live="polite">Not checked with the school yet.</div>
+      </section>
+
+      <section class="card result-card" aria-labelledby="step3" aria-live="polite">
+        <div class="card-head">
+          <span class="step">3</span>
+          <div>
+            <h2 id="step3">The fee check</h2>
+            <p class="muted">Worked out by this page's code from the Ministry's fee rules for the category. Each line names its rule.</p>
+          </div>
+        </div>
+        <div id="verdict" class="verdict empty">Add the fee lines to see the check.</div>
+        <div id="check-table" class="table-scroll"></div>
+        <ul id="findings" class="findings"></ul>
+      </section>
+
+      <section class="card" id="budget" aria-labelledby="step4">
+        <div class="card-head">
+          <span class="step">4</span>
+          <div>
+            <h2 id="step4">What you need by reporting day</h2>
+            <p class="muted">Term 1 fees as the rules allow, plus the items on the letter you do not already have.</p>
+          </div>
+        </div>
+        <div id="items" class="items"></div>
+        <form id="item-form" class="grid-form" autocomplete="off">
+          <label>Add an item from the letter
+            <input id="item-name" maxlength="60" placeholder="e.g. Mattress">
+          </label>
+          <label>Price you expect (KES)
+            <input id="item-price" type="number" min="0" max="1000000" step="1">
+          </label>
+          <label>Fare to school, one way (KES)
+            <input id="fare" type="number" min="0" max="100000" step="1">
+          </label>
+        </form>
+        <p><button type="button" class="link-button" id="add-item">+ Add the item</button></p>
+        <div id="budget-total" class="budget-total"><span>Cash needed by reporting day</span><strong>—</strong></div>
+      </section>
+
+      <section class="card" id="help" aria-labelledby="step5">
+        <div class="card-head">
+          <span class="step">5</span>
+          <div>
+            <h2 id="step5">Help with fees</h2>
+            <p class="muted">Official bursaries and scholarships, and a letter you can adapt. Tick what applies; nothing here is sent anywhere.</p>
+          </div>
+        </div>
+        <form id="family-form" class="grid-form" autocomplete="off"></form>
+        <ul id="bursaries" class="options"></ul>
+        <div id="letter-box"></div>
+      </section>
+
+      <section class="card" aria-labelledby="step6">
+        <div class="card-head">
+          <span class="step">6</span>
+          <div>
+            <h2 id="step6">Your fee report</h2>
+            <p class="muted">Lock the check, the budget and the findings under a reference, to print or show the school's board or a bursary committee.</p>
+          </div>
+        </div>
+        <div class="report-row">
+          <button type="button" id="finalise" class="primary" disabled>Make the fee report final</button>
+          <button type="button" id="print" class="secondary" disabled>Print or save the report</button>
+          <p id="report-status" class="small muted"></p>
+        </div>
+      </section>
+
+      <section class="card" id="rules" aria-labelledby="rules-h">
+        <h2 id="rules-h">The rules the desk uses</h2>
+        <p class="muted small" id="rules-intro"></p>
+        <dl id="rule-list" class="rule-list"></dl>
+      </section>
+
+      <section class="card" id="open" aria-labelledby="open-h">
+        <h2 id="open-h">For other agentic websites</h2>
+        <p>Karo Desk publishes a small public agent network, <code>ke_school_fees</code>, that any open agentic website can call. School sites, bursary offices, banks and parents' groups can check a public senior school's fee structure against the Ministry's caps, or ask what a rule says, from the same tested code. Point your agent at:</p>
+        <pre class="url-box" id="fees-url">https://karo-desk.vercel.app/ke_school_fees</pre>
+        <p><a href="./ke_school_fees">How to call ke_school_fees: the lines to copy, what to send and what comes back</a></p>
+        <p class="small muted">Its <code>check_fee_structure</code> and <code>get_fee_rules</code> actions are shared through this site's action bridge with every site, read-only. The manifest is <a href="./agent-manifest.json">agent-manifest.json</a>.</p>
+      </section>
+    </main>
+
+    <aside class="side" aria-label="Assistant">
+      <section id="assistant" class="assistant" aria-labelledby="assistant-heading">
+        <h2 id="assistant-heading">Ask the desk</h2>
+        <p id="assistant-status" role="status">Connecting the assistant… If this message stays, the assistant could not load. You can still use the page directly.</p>
+        <div id="agent-app">
+          <div data-ns-slot="header"></div>
+          <div class="assistant-panels">
+            <div data-ns-slot="chat"></div>
+            <div data-ns-slot="agents"></div>
+          </div>
+          <div data-ns-slot="settings"></div>
+        </div>
+        <details class="assistant-note">
+          <summary>What the assistant sends, and to whom</summary>
+          <p>Your messages and this page's fee figures go to the AI provider you choose in AI model settings. Names, the admission number and the letter check code never do: the two codes and the school's record travel between the two sites as private context that no model reads.</p>
+          <p>The assistant asks before it contacts the school's site, and the page asks before anything that cannot be undone. With no key, a scripted demo model on this site walks through the same agents and tools.</p>
+        </details>
+      </section>
+    </aside>
+  </div>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Karo Desk is a checking tool for parents. It is not affiliated with the Ministry of Education or any school, and it never takes payments. Sample families, schools and accounts are made up.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+</body>
+</html>

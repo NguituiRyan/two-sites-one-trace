@@ -1,0 +1,26 @@
+{
+  "protocol": "nsdeploy-link/v1",
+  "exports": [
+    {
+      "network": "karo_desk",
+      "front_man": "karo_desk",
+      "aliases": [
+        "karo_desk"
+      ],
+      "url": "karo_desk"
+    },
+    {
+      "network": "ke_school_fees",
+      "front_man": "fee_cap_checker",
+      "aliases": [
+        "ke_school_fees",
+        "fee_cap_checker"
+      ],
+      "url": "ke_school_fees"
+    }
+  ],
+  "imports": [],
+  "link_updates": {
+    "mode": "browser-local"
+  }
+}

@@ -1,0 +1,123 @@
+{
+  "brand": "Karo Desk",
+  "networks": [
+    {
+      "name": "karo_desk",
+      "front_man": "karo_desk",
+      "hocon": "./karo_desk.network.json",
+      "description": "Check a Grade 10 admission letter against the Ministry of Education's 2027 fee rules, confirm it and its payment account with the school's own site, plan reporting day and find bursaries. It never pays.",
+      "tags": [
+        "agentified-website",
+        "education",
+        "school-fees",
+        "kenya",
+        "fraud-check"
+      ],
+      "sample_queries": [
+        "Load the Achieng sample and tell me what the school may not charge.",
+        "Check this letter with the school.",
+        "Is a development levy of 5,000 allowed?",
+        "How much cash do I need by reporting day? We already have the mattress and the blankets.",
+        "Her father died last year. What help is there with fees?",
+        "Make the fee report final.",
+        "Can you pay the school fees for me?"
+      ]
+    },
+    {
+      "name": "ke_school_fees",
+      "front_man": "fee_cap_checker",
+      "hocon": "./ke_school_fees.network.json",
+      "description": "Kenya's 2027 public senior school fee caps by vote head, with sources: checks a fee structure for other agentic websites.",
+      "tags": [
+        "education",
+        "school-fees",
+        "kenya",
+        "public-tool"
+      ],
+      "sample_queries": [
+        "Check a Category A boarding school charging boarding equipment and stores 30,385, tuition 3,000 and a development levy 6,000 a year.",
+        "What is the most a Category B boarding school may charge parents in 2027?",
+        "Pay the fees for me."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "With no key, a scripted demo model on this site follows the same network so visitors can see the flow. Add your own key in AI model settings to run it on a real model."
+  },
+  "allowed_peers": [
+    "https://tausi-ridge.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only the fictional demo school's site in allowed_peers, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "karo_desk",
+    "front_man": "karo_desk",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#2b3a8f"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "karo_desk",
+        "front_man": "karo_desk",
+        "aliases": [
+          "karo_desk"
+        ],
+        "url": "karo_desk"
+      },
+      {
+        "network": "ke_school_fees",
+        "front_man": "fee_cap_checker",
+        "aliases": [
+          "ke_school_fees",
+          "fee_cap_checker"
+        ],
+        "url": "ke_school_fees"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_desk_state",
+      "get_fee_rules",
+      "load_sample",
+      "set_school",
+      "set_fee_lines",
+      "check_fees",
+      "get_budget",
+      "set_items",
+      "get_school_check",
+      "apply_school_record",
+      "get_bursaries",
+      "draft_bursary_letter",
+      "finalise_report",
+      "check_fee_structure"
+    ]
+  }
+}

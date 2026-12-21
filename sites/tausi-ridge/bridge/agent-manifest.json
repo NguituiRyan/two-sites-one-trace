@@ -1,0 +1,11 @@
+{
+  "networks": [
+    {
+      "name": "tausi_ridge"
+    }
+  ],
+  "actions": {
+    "version": 1,
+    "module": "./bridge-actions.js"
+  }
+}

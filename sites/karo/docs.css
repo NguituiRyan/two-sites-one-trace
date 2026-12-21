@@ -1,0 +1,35 @@
+/* The ke_school_fees page: one column of cards on the desk's paper, with code blocks in
+   the desk's ink. Loaded after styles.css, which it only adds to. */
+.doc { display: grid; grid-template-columns: minmax(0, 920px); gap: 18px; padding-bottom: 40px; }
+.doc .card h2 { margin-bottom: 8px; }
+.doc .card h3 { margin: 18px 0 6px; }
+.doc .card > :last-child { margin-bottom: 0; }
+.doc ul, .doc ol { padding-left: 1.25rem; margin: 0 0 0.75em; }
+.doc li { margin: 0 0 6px; }
+
+.url-row { display: flex; flex-wrap: wrap; align-items: stretch; gap: 8px; margin: 18px 0 6px; max-width: 760px; }
+/* Long lines wrap on screen, so a phone shows the whole URL; copying keeps the text as is. */
+.url-row .url-box { flex: 1 1 260px; margin: 0; font-size: 0.95rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.url-label { display: block; font: 600 0.8rem var(--sans); color: var(--ink-soft); margin-top: 18px; }
+
+.code { position: relative; margin: 8px 0 12px; }
+.code pre { margin: 0; background: var(--ink); color: #e9ecfa; border-radius: 10px; padding: 14px 16px; overflow-x: auto; line-height: 1.5; font-size: 0.84rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.code-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; font: 600 0.78rem var(--sans); color: var(--muted); margin-bottom: 4px; }
+.copy { border: 1px solid var(--line); background: #fff; color: var(--blue-dark); border-radius: 8px; padding: 3px 10px; font-size: 0.78rem; font-weight: 600; min-height: 32px; }
+.copy:hover { background: var(--blue-wash); }
+.copy[hidden] { display: none; }
+
+.facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 0 16px; margin: 8px 0 12px; }
+.facts dt, .facts dd { margin: 0; padding: 8px 0; border-top: 1px solid var(--line-soft); }
+.facts dt { font-family: var(--mono); font-size: 0.88rem; color: var(--blue-dark); }
+.facts dd { font-size: 0.93rem; }
+
+.answer { border-left: 4px solid var(--blue); background: var(--blue-wash); border-radius: 0 10px 10px 0; padding: 12px 14px; margin: 8px 0 12px; font-size: 0.93rem; }
+.answer p:last-child { margin: 0; }
+.files { list-style: none; padding: 0 !important; display: grid; gap: 6px; }
+.files code { font-size: 0.85rem; }
+
+@media (max-width: 760px) {
+  .facts { grid-template-columns: minmax(0, 1fr); }
+  .facts dd { border-top: 0; padding-top: 0; }
+}

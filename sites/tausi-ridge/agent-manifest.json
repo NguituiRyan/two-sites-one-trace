@@ -1,0 +1,86 @@
+{
+  "brand": "Tausi Ridge Senior School (fictional)",
+  "networks": [
+    {
+      "name": "tausi_ridge",
+      "front_man": "school_office",
+      "hocon": "./tausi_ridge.network.json",
+      "description": "Admissions assistant of Tausi Ridge Senior School, a fictional demo public senior school: Grade 10 reporting for 2027, the official fees and payment account, and verifying a parent's admission letter for the fee-check site they chose.",
+      "tags": [
+        "agentified-website",
+        "education",
+        "school",
+        "kenya",
+        "sample"
+      ],
+      "sample_queries": [
+        "When do Grade 10 learners report?",
+        "Show my child's admission letter.",
+        "Is our fee structure within the Ministry's caps?",
+        "Which account do I pay fees into?",
+        "Change my child's school."
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "/api/demo/v1",
+    "mock": true,
+    "byok_router": "https://api.otari.ai/api/v1",
+    "note": "With no key, a scripted demo model on this site follows the same network. Add your own key in AI model settings to run it on a real model."
+  },
+  "allowed_peers": [
+    "https://karo-desk.vercel.app"
+  ],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Calls only Karo Desk's public fee-check network, after the visitor agrees."
+  },
+  "agent_mcp": {
+    "protocol": "nsdeploy-agent-mcp/v1",
+    "network": "tausi_ridge",
+    "front_man": "school_office",
+    "available": false,
+    "reason": "This is a static bundle; a public MCP facade requires an application host."
+  },
+  "theme": {
+    "primary": "#6b1f3a"
+  },
+  "linking": {
+    "protocol": "nsdeploy-link/v1",
+    "exports": [
+      {
+        "network": "tausi_ridge",
+        "front_man": "school_office",
+        "aliases": [
+          "tausi_ridge",
+          "school_office"
+        ],
+        "url": "tausi_ridge"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_school_state",
+      "show_admission_letter",
+      "get_reporting_info",
+      "verify_admission"
+    ]
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+.env*
+!.env.example
+runs/raw/
+*.log
+video/out/
+runs/smoke.json

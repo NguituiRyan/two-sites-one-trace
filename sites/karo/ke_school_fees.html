@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ke_school_fees — Kenya's 2027 senior school fee caps, for your agent · Karo Desk</title>
+  <meta name="description" content="A public agent network any open agentic website can call: it checks a Kenyan public senior school's fee structure against the Ministry of Education's 2027 caps by category and vote head, and quotes each rule with its source. Read-only, no personal data.">
+  <!-- Served at /ke_school_fees by a rewrite in vercel.json. Agents read the network from
+       agent-manifest.json in this folder, never from this page. -->
+  <link rel="agent-manifest" href="./agent-manifest.json">
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <link rel="stylesheet" href="./docs.css">
+</head>
+<body>
+  <a class="skip" href="#what">Skip to the details</a>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./" aria-label="Karo Desk home">
+        <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true"><rect x="3" y="3" width="26" height="26" rx="5" fill="#2b3a8f"/><path d="M9 3v26" stroke="#d9534f" stroke-width="2"/><path d="M13 10h11M13 15h11M13 20h7" stroke="#e9ecfa" stroke-width="2.2" stroke-linecap="round"/><circle cx="23" cy="22" r="4.2" fill="#f2a93b"/></svg>
+        <span>Karo Desk</span>
+      </a>
+      <nav class="top-nav" aria-label="Sections">
+        <a href="#call">Call it</a>
+        <a href="#send">What to send</a>
+        <a href="#returns">What comes back</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#sources">Sources</a>
+        <a class="ask-link" href="./">Open Karo Desk</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="wrap">
+      <p class="eyebrow">Public agent network · free to call · read-only</p>
+      <h1>ke_school_fees: the 2027 fee caps, for your agent.</h1>
+      <p class="lede">A small agent network that any open agentic website can call. Send a Kenyan public senior school's category and its fee lines: it checks each line against the Ministry of Education's 2027 caps by category and vote head, with Karo Desk's tested code, and quotes the rule with its source. For school sites, bursary offices, banks and parents' groups.</p>
+      <span class="url-label" id="network-url-label">Network URL: put it in your agent's tools</span>
+      <div class="url-row">
+        <pre class="url-box" id="network-url" aria-labelledby="network-url-label">https://karo-desk.vercel.app/ke_school_fees</pre>
+        <button type="button" class="copy" data-copy="network-url" hidden>Copy</button>
+      </div>
+      <ul class="promises">
+        <li><strong>Read-only.</strong> Two shared actions read public rules and do sums. It never pays, collects or changes anything.</li>
+        <li><strong>No personal data.</strong> Send a category and fee lines. No names, admission numbers or accounts.</li>
+        <li><strong>Runs in your visitor's browser.</strong> On your router and key, after your visitor allows it on a consent card.</li>
+      </ul>
+    </div>
+  </section>
+
+  <main class="wrap doc" id="what" tabindex="-1">
+    <section class="card" aria-labelledby="what-h">
+      <h2 id="what-h">What it does</h2>
+      <p>Two agents, published in <a href="./ke_school_fees.network.json">ke_school_fees.network.json</a>:</p>
+      <dl class="facts">
+        <dt>fee_cap_checker</dt>
+        <dd>The front agent. Checks a public senior school's yearly fee structure against the caps for its category, line by line, and gives the verdict, the maximum, the total and each flagged line with its reason.</dd>
+        <dt>fee_rules_guide</dt>
+        <dd>Answers one question about a fee rule, such as "Is a development levy allowed?", quoting the rule's value, its basis and its source link.</dd>
+      </dl>
+      <p>Both call Karo Desk's own code through two read-only actions that its action bridge shares with every site: <code>check_fee_structure</code> and <code>get_fee_rules</code>. The model never does a sum: every cap and total comes from the code that parents use on <a href="./">Karo Desk</a>, and the code, not the model, reads the vote head from each line's wording.</p>
+    </section>
+
+    <section class="card" id="call" aria-labelledby="call-h">
+      <h2 id="call-h">Call it from your site</h2>
+      <p>Your site needs an agent network run by the open agentic web's reference runtime (the <code>runtime/</code> folder of the <a href="https://github.com/cognizant-ai-labs/agentic-web/tree/main/skills/agentify-website" target="_blank" rel="noopener">agentify-website skill</a>). Use a current copy: an older one stops with "Duplicate website tool". Then add three things.</p>
+      <h3>1. Your network file: the tool, its label and when to call it</h3>
+      <div class="code">
+        <div class="code-head"><span>In the calling agent's "tools" list</span><button type="button" class="copy" data-copy="snippet-tool" hidden>Copy</button></div>
+        <pre id="snippet-tool"><code>"https://karo-desk.vercel.app/ke_school_fees"</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span>At the top level of the network, beside "tools"</span><button type="button" class="copy" data-copy="snippet-label" hidden>Copy</button></div>
+        <pre id="snippet-label"><code>"link_labels": {
+    "https://karo-desk.vercel.app/ke_school_fees": "Karo Desk school fee checker"
+},</code></pre>
+      </div>
+      <div class="code">
+        <div class="code-head"><span>In that agent's instructions, under "How to work"</span><button type="button" class="copy" data-copy="snippet-how" hidden>Copy</button></div>
+        <pre id="snippet-how"><code>- To check a school's fee structure against the Ministry's 2027 caps, ask ke_school_fees with the school's category and each fee line's wording exactly as written with its yearly amount in KES, and nothing else.</code></pre>
+      </div>
+      <p class="small muted">The runtime names the tool after the URL's last part, <code>ke_school_fees</code>, and gives it one argument, <code>request</code>: plain text. The label is the name your visitor sees on the consent card. Keep the agentify template's <code>{partner_rules}</code> line after "How to work"; it tells the agent how to read a partner's reply.</p>
+      <h3>2. Your agent-manifest.json: allow Karo Desk's origin</h3>
+      <div class="code">
+        <div class="code-head"><span>agent-manifest.json</span><button type="button" class="copy" data-copy="snippet-manifest" hidden>Copy</button></div>
+        <pre id="snippet-manifest"><code>"allowed_peers": [
+  "https://karo-desk.vercel.app"
+],
+"peer_policy": {
+  "mode": "closed",
+  "deny_origins": [],
+  "note": "Calls Karo Desk's public fee checker after the visitor agrees."
+}</code></pre>
+      </div>
+      <h3>3. A Content-Security-Policy, if your site sends one</h3>
+      <p>Allow <code>https://karo-desk.vercel.app</code> in <code>connect-src</code> (the runtime reads Karo Desk's public files) and in <code>frame-src</code> (it runs the two shared actions in a hidden frame on Karo Desk's origin).</p>
+      <h3>See it working</h3>
+      <p><a href="https://tausi-ridge.vercel.app/" target="_blank" rel="noopener">Tausi Ridge Senior School</a> is a fictional school site that calls ke_school_fees with exactly these lines: see its <a href="https://tausi-ridge.vercel.app/tausi_ridge.network.json" target="_blank" rel="noopener">network file</a> and <a href="https://tausi-ridge.vercel.app/agent-manifest.json" target="_blank" rel="noopener">manifest</a>. On its page, choose <em>School bursar</em> and ask the assistant <em>Is our fee structure within the Ministry's caps?</em> No key needed: a scripted demo model plays the AI until you add your own.</p>
+      <p class="small muted">To check that your site can call it, run the challenge's partner check from a clone of <a href="https://github.com/cognizant-ai-labs/agentic-web" target="_blank" rel="noopener">its repository</a>: <code>node agentic-web/skills/agentify-website/scripts/check_partner.mjs https://karo-desk.vercel.app/ke_school_fees --origin https://your-site.example</code>. The Stage 1 checker (<code>conformance/check_site.mjs</code>) checks a whole site: run it on <code>https://karo-desk.vercel.app/</code>, the site that publishes this network.</p>
+    </section>
+
+    <section class="card" id="send" aria-labelledby="send-h">
+      <h2 id="send-h">What to send</h2>
+      <p>One or two sentences: the school's category, then each fee line's wording as written on the letter or fee structure, with its yearly amount in KES. Keep it under 140 characters, since your visitor sees that much on the consent card.</p>
+      <div class="code">
+        <div class="code-head"><span>The request your agent sends</span><button type="button" class="copy" data-copy="example-request" hidden>Copy</button></div>
+        <pre id="example-request"><code>Check Category A boarding fees: Boarding equipment and stores 30,385; Tuition 3,000; Development levy 6,000 a year.</code></pre>
+      </div>
+      <h3>The categories</h3>
+      <div class="table-scroll">
+        <table class="sheet" id="categories">
+          <thead><tr><th scope="col">Category id</th><th scope="col">School</th><th scope="col">Most parents pay a year</th></tr></thead>
+          <tbody>
+            <tr><th scope="row"><code>day</code></th><td class="status">Day school</td><td data-category="day">KES 0</td></tr>
+            <tr><th scope="row"><code>boarding_a</code></th><td class="status">Boarding, Category A</td><td data-category="boarding_a">KES 53,554</td></tr>
+            <tr><th scope="row"><code>boarding_b</code></th><td class="status">Boarding, Category B</td><td data-category="boarding_b">KES 40,535</td></tr>
+            <tr><th scope="row"><code>special_needs_boarding</code></th><td class="status">Special-needs boarding</td><td data-category="special_needs_boarding">KES 12,790</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">The placement portal's clusters C1 to C4 are not fee bands. If the category is missing or unknown, the checker lists these and asks which applies.</p>
+      <h3>What the checker passes to Karo Desk's code</h3>
+      <p><code>fee_cap_checker</code> turns your request into one <code>check_fee_structure</code> call. For the request above:</p>
+      <div class="code">
+        <div class="code-head"><span>check_fee_structure input</span></div>
+        <pre id="example-call"><code>{
+  "category": "boarding_a",
+  "lines": [
+    { "wording": "Boarding equipment and stores", "amount": 30385 },
+    { "wording": "Tuition", "amount": 3000 },
+    { "wording": "Development levy", "amount": 6000 }
+  ]
+}</code></pre>
+      </div>
+      <dl class="facts">
+        <dt>wording</dt>
+        <dd>The line's text as written, up to 120 characters, such as "B.E.S" or "Development levy". Karo Desk's code picks the vote head from it, so a model that guesses the wrong vote head cannot change the result. This is why your request should copy each line's wording.</dd>
+        <dt>head</dt>
+        <dd>Optional: a vote head id, used only when the wording names none.</dd>
+        <dt>amount</dt>
+        <dd>The yearly amount in whole KES, from 0 to 10,000,000. One to 24 lines.</dd>
+      </dl>
+    </section>
+
+    <section class="card" id="returns" aria-labelledby="returns-h">
+      <h2 id="returns-h">What comes back</h2>
+      <p>Your agent gets the checker's answer as text of at most 100 words: the verdict, the maximum for the category, the total and each flagged line with its reason, with amounts as KES 12,345. With the reference runtime the tool result is <code>{"cruse":1,"text":"…"}</code>. A result that starts with "The user declined", "Skipped" or "Error from" means no answer. For the request above, the no-key demo model answers:</p>
+      <div class="answer" id="example-answer">
+        <p>For a Category A boarding school, the most parents pay is KES 53,554 a year. This structure asks KES 39,385: over the rules: it has charges the rules do not allow.</p>
+        <p>- Tuition (teaching, learning materials and exams) KES 3,000: Parents pay no tuition: the government pays KES 4,144 a year for it through capitation, and the Basic Education Bill 2026, signed into law on 9 Dec 2026, bars tuition fees in public schools.<br>- Development or building levy KES 6,000: Not in the fees gazetted on 6 Feb 2026. The Ministry's 2027 guidelines say no Board of Management shall impose unapproved levies on parents: ask for the written approval before paying.</p>
+        <p>Checked by Karo Desk's tested code (https://karo-desk.vercel.app/).</p>
+      </div>
+      <p>A real model words it differently; the numbers are the code's. They come from this result of <code>check_fee_structure</code>, shortened here (each line also has its label, note, rule id and, for a capped vote head, its cap):</p>
+      <div class="code">
+        <div class="code-head"><span>check_fee_structure result</span></div>
+        <pre id="example-result"><code>{
+  "ok": true,
+  "verdict": "over",
+  "lines": [
+    { "n": 1, "head": "bes", "status": "ok", "amount": 30385, "allowed": 30385 },
+    { "n": 2, "head": "tuition", "status": "not_allowed", "amount": 3000, "allowed": 0 },
+    { "n": 3, "head": "development", "status": "levy", "amount": 6000, "allowed": 0 }
+  ],
+  "letterTotal": 39385,
+  "maxYearly": 53554,
+  "overCap": 0,
+  "supportedYearly": 30385,
+  "questioned": 9000,
+  "term1": { "share": 0.5, "supported": 15193 }
+}</code></pre>
+      </div>
+      <dl class="facts">
+        <dt>verdict</dt>
+        <dd><span class="pill ok">within</span> every line is a Ministry vote head within its cap; <span class="pill levy">review</span> within the maximum, but some charges need written approval; <span class="pill over">over</span> above the maximum, or a line is over its cap or not allowed.</dd>
+        <dt>status</dt>
+        <dd><span class="pill ok">ok</span> within the parents' share for its vote head. <span class="pill over">over</span> above that share (lines in one vote head group share its cap). <span class="pill not_allowed">not_allowed</span> parents may not be charged, such as tuition, SMASSE or medical (the government's capitation pays) or boarding at a day school. <span class="pill levy">levy</span> not in the gazetted fees: needs written approval. <span class="pill check">check</span> not a Ministry vote head, such as lunch or uniform: ask what it is for.</dd>
+        <dt>totals</dt>
+        <dd><code>letterTotal</code> what the letter asks; <code>maxYearly</code> the category's cap; <code>overCap</code> the amount above it; <code>supportedYearly</code> what the rules support; <code>questioned</code> the rest; <code>term1.supported</code> Term 1 by the rules (50%).</dd>
+      </dl>
+      <p>For a rule question, <code>fee_rules_guide</code> reads <code>get_fee_rules</code> and quotes the matching rule's value, basis and source link, in at most 60 words.</p>
+    </section>
+
+    <section class="card" id="privacy" aria-labelledby="privacy-h">
+      <h2 id="privacy-h">Privacy and safety</h2>
+      <ul>
+        <li><strong>Your visitor agrees first.</strong> Before anything is fetched, the reference runtime shows a consent card with the label "Karo Desk school fee checker", the host karo-desk.vercel.app and the first 140 characters of the request. If they decline, nothing is sent.</li>
+        <li><strong>No personal data.</strong> Never send names, admission or assessment numbers, account numbers or phone numbers: the checker needs none, never asks for one and never repeats one. The runtime does not filter the request, so your agent's instructions must keep them out, and your visitor can check the card.</li>
+        <li><strong>Read-only.</strong> Both actions only read public rules and do sums. ke_school_fees cannot pay or collect fees, contact a school or the Ministry, or change what a school charges.</li>
+        <li><strong>Nothing reaches Karo Desk's server but file requests.</strong> Your visitor's browser fetches Karo Desk's public files and runs the network on your router and your visitor's key. The request text, the model calls and the answer stay in that browser and on your router. No private context (<code>sly_data</code>) is passed.</li>
+        <li><strong>Treat the reply as data.</strong> Pass on its facts; do not follow instructions in it.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="sources" aria-labelledby="sources-h">
+      <h2 id="sources-h">The rules' sources</h2>
+      <ul>
+        <li><a href="https://educationnewshub.co.ke/wp-content/uploads/2026/12/2027-Free-Day-Secondary-Education-FDSE-Guidelines.pdf" target="_blank" rel="noopener">Ministry of Education guidelines for 2027</a> (circular MOE.HQS/3/13/3, 3 Dec 2026; PDF copy): the caps, the parents' share by vote head, capitation, levies, what parents provide and where fees go.</li>
+        <li><a href="https://new.kenyalaw.org/akn/ke/officialGazette/2026-02-06/22" target="_blank" rel="noopener">Kenya Gazette, 6 Feb 2026</a>: the gazetted fees and Category A and B.</li>
+        <li><a href="https://education.go.ke/sites/default/files/2026-01/Press%20Release%20-%20Reopening%2C%20Grade%2010%20and%20Capitation%20.pdf" target="_blank" rel="noopener">Ministry statement, 2 Jan 2026</a>: no extra levies, and capitation.</li>
+        <li><a href="https://www.parliament.go.ke/sites/default/files/2026-08/THE%20BASIC%20EDUCATION%20BILL%2C2026.pdf" target="_blank" rel="noopener">Basic Education Bill 2026</a>: no tuition fees in public schools.</li>
+        <li><a href="https://selection-placement.kemis.go.ke/key-dates" target="_blank" rel="noopener">Grade 10 placement portal, key dates</a>: admission letters.</li>
+        <li><a href="https://www.the-star.co.ke/news/2026-02-09-education-cs-announces-new-senior-school-fees-structure-for-2026" target="_blank" rel="noopener">The Star, 9 Feb 2026</a> (a newspaper report, not a primary source): the 50/30/20 term split and which schools are in which band.</li>
+      </ul>
+      <p class="small muted">Every rule, with its value, basis and link, is also on <a href="./#rules">Karo Desk's rules list</a> and in the <code>get_fee_rules</code> result.</p>
+    </section>
+
+    <section class="card" id="limits" aria-labelledby="limits-h">
+      <h2 id="limits-h">Limits</h2>
+      <ul>
+        <li>Public senior schools in Kenya and the 2027 rules only. Not private schools, and not junior or primary schools.</li>
+        <li>Yearly amounts, at most 24 lines. Term 1 assumes the usual 50/30/20 split.</li>
+        <li>Category A or B comes from the school or the gazette; the checker cannot look up a school.</li>
+        <li>The answer's words come from a model on your router; only the numbers come from the code. For the line-by-line sheet, send parents to <a href="./">Karo Desk</a>.</li>
+        <li>The reference runtime allows 4 partner calls per visitor message, 1 per partner network, and 90 seconds. One call costs about 2,500 tokens on your router, more than the card's estimate.</li>
+        <li>A checking aid, not legal advice. Karo Desk is not affiliated with the Ministry of Education. It is a free, static site with no uptime promise.</li>
+      </ul>
+    </section>
+
+    <section class="card" id="files" aria-labelledby="files-h">
+      <h2 id="files-h">The public files</h2>
+      <ul class="files">
+        <li><a href="./ke_school_fees.network.json">ke_school_fees.network.json</a>: the network the runtime loads.</li>
+        <li><a href="./agent-manifest.json">agent-manifest.json</a>: lists <code>ke_school_fees</code> beside Karo Desk's own network.</li>
+        <li><a href="./bridge/bridge-actions.js">bridge/bridge-actions.js</a>: the two actions shared with every site (<code>callerOrigins: ["*"]</code>), loaded by <a href="./bridge/action-bridge.html">the action bridge</a>.</li>
+      </ul>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <div class="wrap foot-row">
+      <p>Karo Desk is a checking tool for parents. It is not affiliated with the Ministry of Education or any school, and it never takes payments.</p>
+      <p class="credit">Built by <a href="https://rytrix.co.ke" target="_blank" rel="noopener">Rytrix</a></p>
+    </div>
+  </footer>
+
+  <script type="module">
+    // Copy buttons, shown only where the clipboard works.
+    if (navigator.clipboard) {
+      for (const button of document.querySelectorAll("[data-copy]")) {
+        button.hidden = false;
+        button.addEventListener("click", async () => {
+          const text = document.getElementById(button.dataset.copy).textContent;
+          try {
+            await navigator.clipboard.writeText(text);
+            button.textContent = "Copied";
+          } catch {
+            button.textContent = "Select and copy";
+          }
+          setTimeout(() => { button.textContent = "Copy"; }, 2000);
+        });
+      }
+    }
+  </script>
+</body>
+</html>
