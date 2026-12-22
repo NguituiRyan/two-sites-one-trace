@@ -93,7 +93,7 @@ const cardPlace = (cam, p, w, h, px, py, iw, ih) => { const [x, y] = project(cam
 /** Each scene: which room is lit, what moves, and what is on the glass. */
 const SCENES = {
   hook() {
-    const cam = path([[0, { at: [36, 4.1, zw], px: 60, az: -58, el: 7, fov: 46, f: 0.16 }], [2.5, { at: [58, 3.6, zw], px: 58, az: -64, el: 7, fov: 48 }], [4.7, { at: [99, 3.2, zw], px: 74, az: -46, el: 10, fov: 40, f: 0.2 }], [8.9, { at: [48, 0, 19], px: 14.4, az: -19, el: 47, fov: 28, f: 0 }]]);
+    const cam = path([[0, { at: [36, 4.1, zw], px: 60, az: -58, el: 7, fov: 46, f: 0.16 }], [2.5, { at: [58, 3.6, zw], px: 58, az: -64, el: 7, fov: 48 }], [4.7, { at: [93, 4.3, zw], px: 55, az: -34, el: 10, fov: 38, f: 0.12 }], [8.9, { at: [48, 0, 19], px: 14.4, az: -19, el: 47, fov: 28, f: 0 }]]);
     const ride = (t) => mix(27, 81, E.io(ramp(t, 0.15, 4.5))); hit(0.02, "low", 0.9); hit(4.65, "clack", 0.7); hit(5.1, "air", 0.5);
     return { room: long, glass: [say("1 square = 1 second", { x: 120, y: 925, size: 50, from: 0.5, to: 4.4 }), say("One recorded chat, drawn to scale", { x: 120, y: 925, size: 50, from: 6.1, to: 8.75 })], at: (t) => { shrink(0); hang[WAIT].position.y = BIG.thick / 2; span.visible = true; n85.position.set(ride(t), BIG.thick + 0.06, zw); n85.visible = parent.visible = true; card2.visible = false; return { ...MORNING, key: { ...MORNING.key, az: mix(-14, -40, E.io(ramp(t, 4.7, 3))), el: 40 }, fill: 0.42, ...follow(cam(t)), fog: [70, 260] }; } };
   },
