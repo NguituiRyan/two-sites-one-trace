@@ -54,3 +54,16 @@ A stricter critic than the first. After it, the crowded and cut-off frames were 
 | Small overlaps, cut labels, a red line that runs too far | Corrected, and seen in new stills |
 
 These changes came after the last scores, so no critic has scored the finished film. Three rounds is our limit.
+
+## The finished film, 22 December 2026
+
+117.2 seconds, 3,516 frames, 1080p at 30 frames a second, -16.0 LUFS. Drawn in 12 parts on GitHub's free runners, from the `film` branch. It took 9.45 runner-hours, tests and stills included.
+
+Claude Code looked at about one frame a second of the whole film, and changed two things:
+
+| What was wrong | What changed |
+| --- | --- |
+| A caption covered the top of "6,465" | The two captions are higher. Those 76 frames were drawn again. The other 3,440 match the first version (lowest SSIM 0.996, compared at 640 pixels wide) |
+| The thumbnail said the same thing twice | One line is gone |
+
+Claude Code can't hear, so the sound is measured, not listened to.

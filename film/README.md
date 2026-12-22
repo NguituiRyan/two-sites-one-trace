@@ -17,6 +17,8 @@ python film/tools/subtitles.py           # film/subtitles.srt
 cd film && npx hyperframes render --fps 30 --workers 1 --browser-gpu
 ```
 
+The finished film was drawn on GitHub's free runners instead, in 12 parts. The workflow is on the [`film` branch](https://github.com/NguituiRyan/two-sites-one-trace/tree/film).
+
 | File | What it does |
 | --- | --- |
 | `src/engine.js` | Averages many pictures into one frame, which gives real motion blur, depth of field and soft shadows |
