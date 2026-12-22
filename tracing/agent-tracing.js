@@ -123,7 +123,7 @@ function open(e) {
     attributes["gen_ai.response.streaming"] = true;
     if (pending.messages) {
       const system = pending.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
-      attributes["gen_ai.system_instructions"] = system;
+      attributes["gen_ai.system_instructions"] = redact(system); // each site writes its own, so they are checked like any other text
       attributes["gen_ai.input.messages"] = JSON.stringify(pending.messages.filter((m) => m.role !== "system").map(toMessage));
       attributes["gen_ai.tool.definitions"] = JSON.stringify((pending.tools || []).map((t) => ({ name: t.function.name, description: t.function.description })));
       attributes["prompt.system_chars"] = system.length;

@@ -31,6 +31,9 @@ function side(name) {
     "Tokens in Karo Desk's first call, median": n0(middle(calls.map((l) => own(l).sort((a, b) => a.start - b.start)[0].data["gen_ai.usage.input_tokens"]))),
     "Waiting for the school's page, median": `${middle(long("agent.handoff.fetch")).toFixed(1)} s`,
     "The school's agent at work, median": `${middle(long("agent.handoff")).toFixed(1)} s`,
+    "The school's model at work, median": `${middle(calls.map((l) => sum(l.filter((s) => s.data["gen_ai.agent.name"] !== "karo_desk").map((s) => s.seconds)))).toFixed(1)} s`,
+    "The school's check of the letter, as Karo Desk waits for it, median": `${middle(spans.filter((s) => s.name === "execute_tool website_verify_admission" && done.has(s.trace)).map((s) => s.seconds)).toFixed(1)} s`,
+    "The same check, as the school's page runs it, median": `${(1000 * middle(spans.filter((s) => s.name === "execute_tool verify_admission" && done.has(s.trace)).map((s) => s.seconds))).toFixed(0)} ms`,
     "Karo Desk's model at work, median": `${middle(calls.map((l) => sum(own(l).map((s) => s.seconds)))).toFixed(1)} s`,
   };
 }

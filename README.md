@@ -62,11 +62,13 @@ The new release ran with a limit of 30,000 tokens. It was lowered to 15,000 afte
 
 The whole message did not get cheaper. Both sites together used a median of 54,494 tokens before and 54,962 after: the school's agent spends half as much, and Karo Desk's own agent now makes most of the calls. `node scripts/per-message.mjs before after` prints that.
 
+One wait is still not explained. On the new release Karo Desk waits a median of 5.6 seconds for the school's check of the letter, and the school's page runs that check in 2 milliseconds. On the old release the wait was 0.3 seconds.
+
 `node scripts/compare.mjs before after` prints this table from the envelopes in `runs/envelopes/`. `slow-frame-before`, `slow-frame-after` and `low-limit` are single forced tests (`SLOW_FRAME_MS=12000`, `TOKEN_LIMIT=5000`).
 
 ## Release 2.1.0: the tracing
 
-Every recorded run in `runs/` was made before this release, so its spans do not show these changes. The agents and the consent card are the same as in 2.0.0.
+The real-model runs in `runs/` were made before this release, so their spans do not show these changes. The agents and the consent card are the same as in 2.0.0. `runs/envelopes/scripted-model-allow` and `scripted-model-hang` are two test chats on this release, from `.github/workflows/check.yml`. A script answered in them, not an AI model, and one was made to hang.
 
 - **One conversation.** Every span has a `gen_ai.conversation.id`. It crosses to the school's frame with the trace headers.
 - **Failed tool calls are errors.** The runtime closes some of them as "ok", because the model does get a text back. `tracing/failures.js` finds them. A "not found" is still an answer.
