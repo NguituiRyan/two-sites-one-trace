@@ -1,0 +1,29 @@
+# Draws a few stills of this repo's own demo film, to look at before the real render. Start it by changing film/stills.json.
+name: film-stills
+on:
+  push:
+    branches: [film]
+    paths: [film/stills.json]
+permissions:
+  contents: read
+concurrency:
+  group: film-render
+  cancel-in-progress: false
+jobs:
+  stills:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+      - run: node film/hf/tools/look.mjs "$(jq -r .samples film/stills.json)" "$(jq -r .what film/stills.json)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: stills
+          path: |
+            film/hf/out/*.jpg
+            film/hf/assets/hits.json
+          compression-level: 0
+          retention-days: 7
