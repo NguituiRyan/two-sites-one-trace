@@ -63,7 +63,7 @@ async function serveSite(site, req, res) {
   let name = decodeURIComponent(url.pathname);
   if (name.includes("..")) return res.writeHead(403).end();
   if (name === "/tracing/config.js") {
-    const config = { site: site.name === "karo" ? "karo-desk" : site.name, dsn: dsn(), tunnel: TUNNEL, release: release(), environment: env("TRACE_ENV") || "local", provider: "api.anthropic.com", names: { "karo.localhost:8192": "karo-desk", "tausi.localhost:8193": "tausi-ridge" } };
+    const config = { site: site.name === "karo" ? "karo-desk" : site.name, dsn: dsn(), tunnel: TUNNEL, release: release(), environment: env("TRACE_ENV") || "local", provider: "api.anthropic.com", watchMs: Number(process.env.WATCH_MS) || undefined, names: { "karo.localhost:8192": "karo-desk", "tausi.localhost:8193": "tausi-ridge" } };
     return res.writeHead(200, { "Content-Type": TYPES[".js"], "Cache-Control": "no-store" }).end(`globalThis.__TRACING__ = ${JSON.stringify(config)};`);
   }
   if (name.startsWith("/api/")) return serveFunction(site, name, req, res);
@@ -86,12 +86,20 @@ async function serveSite(site, req, res) {
   }
 }
 
+/**
+ * HANG_SCHOOL_MODEL makes the scripted model never reply to the school's agent, which is the one
+ * with the school's tool. The runtime stops a model itself after 90 seconds, so WATCH_MS has to
+ * be shorter than that to see the tracing close the chat.
+ */
+const hangs = (body) => !!process.env.HANG_SCHOOL_MODEL && !!body?.tools?.some((t) => t.function?.name === "website_verify_admission");
+
 /** The site's no-key demo model, as Vercel runs it: api/<path>.js with a default export. */
 async function serveFunction(site, name, req, res) {
   const file = path.join(site.dir, `${name}.js`);
   if (!existsSync(file)) return res.writeHead(404).end();
   const raw = await body(req);
   try { req.body = raw.length ? JSON.parse(raw) : undefined; } catch { req.body = undefined; }
+  if (hangs(req.body)) return;
   res.status = (code) => { res.statusCode = code; return res; };
   res.json = (value) => { res.setHeader("Content-Type", "application/json"); res.end(JSON.stringify(value)); };
   res.send = (value) => res.end(value);
@@ -126,8 +134,10 @@ async function relayModel(req, res) {
 }
 
 let rawFile = "";
-/** Name the file the next envelopes are copied to. */
-export function record(name) {
+let forward = true;
+/** Name the file the next envelopes are copied to. `send: false` keeps them on this computer. */
+export function record(name, { send = true } = {}) {
+  forward = send;
   mkdirSync(path.join(ROOT, "runs", "raw"), { recursive: true });
   rawFile = path.join(ROOT, "runs", "raw", `${name}.jsonl`);
 }
@@ -139,7 +149,7 @@ async function tunnel(req, res) {
   const origin = req.headers.origin || "";
   res.writeHead(200, cors).end("{}");
   if (rawFile) appendFileSync(rawFile, JSON.stringify({ at: Date.now(), origin, envelope: envelope.toString("utf8") }) + "\n");
-  const real = env("SENTRY_DSN");
+  const real = forward && env("SENTRY_DSN");
   if (!real) return;
   const to = new URL(real);
   const answer = await fetch(`https://${to.host}/api/${to.pathname.slice(1)}/envelope/`, {

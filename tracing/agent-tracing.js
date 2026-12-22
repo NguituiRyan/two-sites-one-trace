@@ -6,6 +6,7 @@
 // origin. This file is loaded by both origins, so one visitor message is one trace:
 //
 //   chat turn                                karo      ui.chat.turn
+//   ├ chat started                           karo      ui.chat.started    (sent at once)
 //   └ invoke_agent karo_desk                 karo      gen_ai.invoke_agent
 //     ├ chat claude-haiku-5-5                karo      gen_ai.chat
 //     └ execute_tool tausi_ridge             karo      gen_ai.execute_tool
@@ -15,13 +16,18 @@
 //         └ invoke_agent school_office       school    gen_ai.invoke_agent
 //           ├ chat claude-haiku-5-5          school    gen_ai.chat
 //           └ execute_tool website_verify…   school    gen_ai.execute_tool
-//             └ verify_admission             school's origin, in its frame (postMessage)
+//             └ run verify_admission         school's origin, in its frame (postMessage)
+//                                                      agent.frame.tool
 import * as Sentry from "@sentry/browser";
+import { errorType, toolError } from "./failures.js";
 import { redact } from "./redact.js";
 
 const PROVIDERS = { "api.anthropic.com": "anthropic", "api.openai.com": "openai" };
 const cfg = globalThis.__TRACING__ || {};
 const site = cfg.site || location.host;
+// How long a turn may go without an answer. The runtime stops its own agents after 90 seconds.
+const WATCH_MS = cfg.watchMs || 100_000;
+const LEFT = "the visitor left the page";
 
 export const client = cfg.dsn
   ? Sentry.init({
@@ -36,7 +42,14 @@ export const client = cfg.dsn
     })
   : null;
 
-const conversation = `chat-${crypto.randomUUID()}`;
+// One ID for all the chat turns of one page visit. The school's frame is a page of its own, so it
+// takes the caller's ID from the trace headers instead (see `serve`).
+let conversation = `chat-${crypto.randomUUID()}`;
+const CONVERSATION = /^chat-[0-9a-f-]{36}$/;
+// Sentry.setConversationId needs an integration that defaultIntegrations: false leaves out, and
+// that one only marks gen_ai.* spans. Here every span gets the ID as it starts.
+client?.on("spanStart", (span) => { if (conversation) span.setAttribute("gen_ai.conversation.id", conversation); });
+
 const spans = new Map(); // runtime span id -> { span, kind, site, bill }
 const pending = { messages: null, tools: null };
 
@@ -71,10 +84,13 @@ const nearest = (id, kind) => {
   return null;
 };
 
+/** The model that answers. The site's demo mode ignores the model it is asked for. */
+const modelName = (e) => (e.mock ? "scripted model" : e.model);
+
 const LABELS = {
   run: () => ["chat turn", "ui.chat.turn"],
   agent: (e) => [`invoke_agent ${e.agent}`, "gen_ai.invoke_agent"],
-  model_call: (e) => [`chat ${e.model}`, "gen_ai.chat"],
+  model_call: (e) => [`chat ${modelName(e)}`, "gen_ai.chat"],
   tool: (e) => [`execute_tool ${e.tool}`, "gen_ai.execute_tool"],
   remote_fetch: (e) => [`fetch agent from ${siteName(e.peerOrigin)}`, "agent.handoff.fetch"],
   remote_call: (e) => [`handoff ${e.network}`, "agent.handoff"],
@@ -102,8 +118,8 @@ function open(e) {
     attributes["gen_ai.tool.call.arguments"] = redact(e.args);
   }
   if (e.kind === "model_call") {
-    attributes["gen_ai.provider.name"] = PROVIDERS[cfg.provider || e.routerHost] || cfg.provider || e.routerHost;
-    attributes["gen_ai.request.model"] = e.model;
+    attributes["gen_ai.provider.name"] = e.mock ? "scripted" : PROVIDERS[cfg.provider || e.routerHost] || cfg.provider || e.routerHost;
+    attributes["gen_ai.request.model"] = modelName(e);
     attributes["gen_ai.response.streaming"] = true;
     if (pending.messages) {
       const system = pending.messages.filter((m) => m.role === "system").map((m) => m.content).join("\n\n");
@@ -126,7 +142,20 @@ function open(e) {
     ? Sentry.startNewTrace(() => Sentry.startInactiveSpan({ ...options, forceTransaction: true }))
     : Sentry.startInactiveSpan(options);
   spans.set(e.id, { id: e.id, kind: e.kind, parent: e.parent, span, site: owner, agent: e.agent, input: e.input, at: performance.now(), promise: attributes["handoff.promised"], bill: { in: 0, out: 0, calls: 0 }, bySite: new Map() });
-  if (e.kind === "run") watch(e.id);
+  if (e.kind === "run") {
+    announce(span, owner);
+    watch(e.id);
+  }
+}
+
+/**
+ * Say at once that a turn began. The watchdog below lives in the tab it watches, so a tab that
+ * crashes takes it along, and the turn is never sent. This small span has left by then: turns
+ * started minus turns finished is the number of chats nobody heard from.
+ */
+function announce(run, owner) {
+  Sentry.startInactiveSpan({ name: "chat started", op: "ui.chat.started", parentSpan: run, attributes: { "agent.site": owner } }).end();
+  void Sentry.flush(2000);
 }
 
 /** A message gets 90 seconds, not counting the time a consent card is open. */
@@ -134,8 +163,14 @@ function watch(id) {
   const run = spans.get(id);
   run.watch = setTimeout(() => {
     const cardOpen = [...spans.values()].some((s) => s.kind === "consent" && !s.done);
-    if (cardOpen) watch(id); else giveUp(id, "still waiting after 100 seconds");
-  }, 100_000);
+    if (cardOpen) watch(id); else giveUp(id, `still waiting after ${WATCH_MS / 1000} seconds`);
+  }, WATCH_MS);
+}
+
+/** End a span as an error. */
+function fail(span, message) {
+  span.setAttribute("error.type", errorType(message));
+  span.setStatus({ code: 2, message: redact(message).slice(0, 200) });
 }
 
 function close(e) {
@@ -190,12 +225,9 @@ function close(e) {
       "chat.silent": e.status !== "error" && !(e.answerPreview || "").trim(),
     });
   }
-  if (e.status === "error") {
-    span.setAttribute("error.type", "AgentError");
-    span.setStatus({ code: 2, message: redact(e.error || "error").slice(0, 200) });
-  } else {
-    span.setStatus({ code: 1 });
-  }
+  // The runtime closes some failed tool calls as "ok" (tracing/failures.js).
+  const failure = e.status === "error" ? e.error || "error" : e.kind === "tool" ? toolError(e.resultPreview) : null;
+  if (failure) fail(span, failure); else span.setStatus({ code: 1 });
   span.end();
   if (e.kind === "run") {
     for (const [id, s] of spans) if (s.done) spans.delete(id);
@@ -212,13 +244,29 @@ function giveUp(id, why) {
   if (!run || run.done) return;
   const below = [...spans.values()].filter((s) => !s.done && [...ancestors(s.id)].includes(run));
   run.span.setAttribute("chat.unanswered", why);
+  // A chat that hung in front of a waiting visitor is a fault to look into, so it opens an issue.
+  // A visitor may close the page at any time and for any reason, so leaving does not.
+  if (why !== LEFT) openIssue(run, below.at(-1), why);
   for (const s of below.reverse()) close({ id: s.id, kind: s.kind, status: "error", error: `No answer: ${why}` });
+}
+
+/**
+ * Send one Sentry error for a turn that hung. A span with an error status is not an issue, so
+ * without this nobody is told. It is tied to the turn's span, so the issue links to the trace. It
+ * holds none of the chat's text. The SDK adds the release, and `site` is a tag on everything.
+ */
+function openIssue(run, waitingFor, why) {
+  Sentry.withActiveSpan(run.span, () => Sentry.captureEvent({
+    message: "Chat never answered",
+    level: "error",
+    fingerprint: ["chat-never-answered", run.site],
+    contexts: { chat: { unanswered: why, waiting_for: waitingFor.kind, waiting_for_site: waitingFor.site, conversation } },
+  }));
 }
 
 /** Follow one runtime TraceBus. `chat` is LlmClient.prototype, wrapped to see each prompt. */
 export function follow({ trace, engine, LlmClient }) {
   if (!client) return;
-  Sentry.setConversationId(conversation);
   const original = LlmClient.prototype.chat;
   LlmClient.prototype.chat = function tracedChat(options) {
     // chat() opens its trace event before its first await, so these are still set then.
@@ -238,7 +286,7 @@ export function follow({ trace, engine, LlmClient }) {
       spans.get(e.parent)?.span.setAttribute("handoff.stopped", true);
     }
   });
-  addEventListener("pagehide", () => { for (const s of [...spans.values()]) if (s.kind === "run") giveUp(s.id, "the visitor left the page"); });
+  addEventListener("pagehide", () => { for (const s of [...spans.values()]) if (s.kind === "run") giveUp(s.id, LEFT); });
   // The time a consent card is open belongs to the visitor, so it is a span of its own.
   const ask = engine.onConsent;
   engine.onConsent = async (info) => {
@@ -268,11 +316,11 @@ export function follow({ trace, engine, LlmClient }) {
 }
 
 // The two hooks the postMessage bridge uses. sentry-trace and baggage normally travel as HTTP
-// headers; here they travel inside the message to the school's frame.
+// headers; here they travel inside the message to the school's frame, with the conversation ID.
 globalThis.__agentTracing = client && {
   headersFor(parentSpan) {
     const span = spans.get(parentSpan)?.span;
-    return span ? Sentry.getTraceData({ span }) : null;
+    return span ? { ...Sentry.getTraceData({ span }), conversation } : null;
   },
   /** The wait for a partner's hidden frame, or for the visitor to open its window instead. */
   frame(parentSpan, peer, how = "frame") {
@@ -288,13 +336,24 @@ globalThis.__agentTracing = client && {
     spans.set(id, { id, kind: "frame", parent: parentSpan, span, site: above.site, bill: {}, bySite: new Map() });
     return { end: () => close({ id, kind: "frame", status: "ok" }) };
   },
+  /**
+   * Run one action in this site's frame, inside the caller's trace. The caller's span is the
+   * gen_ai.execute_tool. This one is the same call seen from the other side, so it has an op of
+   * its own: with the same op, Sentry would count the call twice. (Sentry's list of ops does the
+   * same for MCP: gen_ai.execute_tool for the call, mcp.server for the side that serves it.)
+   */
   serve(headers, action, caller, run) {
     if (!headers) return run();
+    // The ID comes from another website, so anything that is not in our own form is ignored.
+    conversation = CONVERSATION.test(headers.conversation) ? headers.conversation : null;
     return Sentry.continueTrace({ sentryTrace: headers["sentry-trace"], baggage: headers.baggage }, () =>
       Sentry.startSpan({
-        name: `execute_tool ${action}`, op: "gen_ai.execute_tool",
-        attributes: { "gen_ai.operation.name": "execute_tool", "gen_ai.tool.name": action, "agent.site": site, "bridge.caller": caller },
-      }, run));
+        name: `run ${action}`, op: "agent.frame.tool",
+        attributes: { "frame.action": action, "agent.site": site, "bridge.caller": caller },
+      }, async (span) => {
+        // An action that answers "not found" returns. Only one that throws has failed.
+        try { return await run(); } catch (error) { fail(span, String(error?.message || error)); throw error; }
+      }));
   },
   flush: () => Sentry.flush(2000),
 };

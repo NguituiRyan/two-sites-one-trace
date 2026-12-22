@@ -4,6 +4,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { redact } from "../tracing/redact.js";
+import { privateIn } from "../scripts/private.mjs";
 import { readdress } from "../scripts/send.mjs";
 
 test("admission numbers, letter codes, phones, accounts and PINs are masked", () => {
@@ -24,14 +25,29 @@ test("objects are written as JSON before they are masked", () => {
 const recordings = ["runs/envelopes", "runs/raw"].filter((d) => existsSync(d))
   .flatMap((d) => readdirSync(d).filter((f) => f.endsWith(".jsonl")).map((f) => `${d}/${f}`));
 
-test("no recorded envelope holds the sample family's codes, an account number, a phone number or an API key", () => {
+test("no recorded envelope holds a code, an account number, a phone number, a PIN or an API key", () => {
   assert.ok(recordings.length >= 5);
-  for (const file of recordings) {
-    const text = readFileSync(file, "utf8");
-    assert.doesNotMatch(text, /TRS\/G10\/27\/0417|TR-K7Q4|sk-ant-/, file);
-    assert.doesNotMatch(text, /(?<![\d.a-f-])\d{4} \d{4} \d{4}(?!\d)/, file);
-    assert.doesNotMatch(text, /\+254\d{9}|(?<![\d.a-f])07\d{2} ?\d{3} ?\d{3}(?!\d)/, file);
+  const found = recordings.flatMap((file) => readFileSync(file, "utf8").split("\n").flatMap((line, i) => privateIn(line).map(({ kind }) => `${file} line ${i + 1}: ${kind}`)));
+  assert.deepEqual(found, []);
+});
+
+test("the check above would find each of them, also deep inside JSON", () => {
+  const private_ = {
+    "admission number": "TRS/G10/27/0417", "letter code": "TR-K7Q4", "account number": "0100 2266 1180", "phone number": "0712 345 678",
+    "PIN": "PIN is 4821", "API key": "sk-ant-api03-abc",
+  };
+  for (const [kind, text] of Object.entries(private_)) {
+    let value = `Hello\n${text}\nbye`;
+    for (let depth = 0; depth < 4; depth++, value = JSON.stringify({ value })) assert.deepEqual(privateIn(value).map((p) => p.kind), [kind], value);
   }
+  assert.deepEqual(privateIn("118022664471, +254712345678").map((p) => p.kind), ["account number", "account number", "phone number"]);
+  assert.deepEqual(privateIn('"requestId":"0bd98388-7939-4274-a1c0-a4d532cffd79:0", KES 53,554, 11 January 2027'), []);
+});
+
+test("a code on a new line is masked too, in text that is already JSON", () => {
+  const typed = ["TRS/G10/27/0417", "TR-K7Q4", "0100 2266 1180", "118022664471", "0712 345 678", "+254712345678", "PIN 4821"].join("\n");
+  assert.deepEqual(privateIn(redact(typed)), []);
+  assert.deepEqual(privateIn(redact(JSON.stringify({ text: JSON.stringify({ typed: `\n${typed}\n` }) }))), []);
 });
 
 test("sending a recorded run changes the address, and nothing about the spans", () => {

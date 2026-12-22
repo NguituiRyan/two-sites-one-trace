@@ -18,8 +18,9 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 | `scripts/report.mjs` | Works out promised and spent tokens from the same spans Sentry receives |
 | `scripts/tree.mjs` | Prints one trace as a tree |
 | `sites/` | Copies of Karo Desk and Tausi Ridge, with the tracing in them |
-| `scripts/compare.mjs` | Prints the before-and-after table below |
+| `scripts/compare.mjs`, `scripts/per-message.mjs` | Print the before-and-after numbers below, for one handoff and for a whole message |
 | `scripts/send.mjs` | Sends recorded envelopes on to a Sentry project |
+| `scripts/check.mjs` | Checks the two scripted-model chats that `.github/workflows/check.yml` runs in a real browser |
 | `scripts/arrived.mjs` | Asks Sentry whether every span got there, and prints the trace links |
 | `film/` | The new film, in 3D: every block stands for a recorded span. `film/README.md` says how to make it again |
 | `video/` | The first film: its script, the page it is drawn from, and the renderer. `data.mjs` takes the chart shapes from the recorded spans |
@@ -39,12 +40,12 @@ Browsers have no `AsyncLocalStorage`, so nothing here relies on an "active" span
 
 ## What it found
 
-Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before` is the old release.
+Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before` has the old release of both sites. The tracing that missed the hung chats is one commit earlier, `8003c22`.
 
 | | Before | After |
 | --- | --- | --- |
 | Messages answered | 9 of 12 | 12 of 12 |
-| Slowest wait for the school's page (answered chats only) | 7.8 s | 21.7 s |
+| Slowest first opening of the school's page (answered chats only) | 7.8 s | 21.7 s |
 | Median time to an answer (answered chats only) | 27.6 s | 33.0 s |
 | Median tokens the school's agent spent | 12,725 | 6,465 |
 | Most tokens the school's agent spent | 16,067 | 9,601 |
@@ -59,7 +60,20 @@ Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before`
 
 The new release ran with a limit of 30,000 tokens. It was lowered to 15,000 afterwards, because no chat needed more than 9,601. The old chats all ran first, and the laptop was busier for the new ones.
 
+The whole message did not get cheaper. Both sites together used a median of 54,494 tokens before and 54,962 after: the school's agent spends half as much, and Karo Desk's own agent now makes most of the calls. `node scripts/per-message.mjs before after` prints that.
+
 `node scripts/compare.mjs before after` prints this table from the envelopes in `runs/envelopes/`. `slow-frame-before`, `slow-frame-after` and `low-limit` are single forced tests (`SLOW_FRAME_MS=12000`, `TOKEN_LIMIT=5000`).
+
+## Release 2.1.0: the tracing
+
+Every recorded run in `runs/` was made before this release, so its spans do not show these changes. The agents and the consent card are the same as in 2.0.0.
+
+- **One conversation.** Every span has a `gen_ai.conversation.id`. It crosses to the school's frame with the trace headers.
+- **Failed tool calls are errors.** The runtime closes some of them as "ok", because the model does get a text back. `tracing/failures.js` finds them. A "not found" is still an answer.
+- **A chat that hangs opens an issue.** One error, "Chat never answered", tied to the chat's trace. A visitor who closes the page does not open one.
+- **A turn is announced when it starts.** `ui.chat.started` is sent at once, so started minus finished counts the chats whose tab died.
+- **A tool call is counted once.** The school's side of a call is now `agent.frame.tool`, not a second `gen_ai.execute_tool`.
+- **A gap in the mask is closed.** Inside JSON, a code at the start of a new line was not masked. No recorded envelope holds one: `npm test` looks.
 
 ## Run it
 
@@ -73,6 +87,8 @@ npm test
 node scripts/run.mjs mine --only 0
 node scripts/tree.mjs mine
 ```
+
+With no key, `node scripts/run.mjs mine --scripted --only 0` uses the sites' own scripted demo model. That checks the tracing, not the agents, so its files are named `scripted-model-…`. The `check` workflow does this on GitHub, once with an answer and once with a model that never replies.
 
 `npm run dev` serves both sites, so you can click through them yourself.
 

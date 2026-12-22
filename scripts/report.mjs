@@ -11,29 +11,45 @@ const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 /** The runs behind the post are kept in runs/envelopes. New ones go to runs/raw, which git ignores. */
 const recording = (name) => ["envelopes", "raw"].map((folder) => path.join(ROOT, "runs", folder, `${name}.jsonl`)).find(existsSync);
 
-/** Every span in a run: { trace, id, parent, op, name, seconds, origin, data }. */
-export function spansOf(name) {
-  const spans = [];
-  for (const line of readFileSync(recording(name), "utf8").split("\n").filter(Boolean)) {
-    const { origin, envelope } = JSON.parse(line);
+/** The text of every envelope a run sent, and the origin that sent it: { origin, envelope }. */
+export const envelopesOf = (name) => readFileSync(recording(name), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
+
+/** Everything inside some envelopes: { origin, type, body }. */
+function* itemsIn(envelopes) {
+  for (const { origin, envelope } of envelopes) {
     const [, ...rows] = envelope.split("\n");
-    for (let i = 0; i + 1 < rows.length; i += 2) {
-      const type = JSON.parse(rows[i] || "{}").type;
-      const body = JSON.parse(rows[i + 1] || "{}");
-      if (type === "transaction") {
-        const root = body.contexts.trace;
-        spans.push({ trace: root.trace_id, id: root.span_id, parent: root.parent_span_id, op: root.op, name: body.transaction, seconds: body.timestamp - body.start_timestamp, origin, data: root.data || {}, status: root.status });
-        for (const s of body.spans || []) spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: s.op, name: s.description, seconds: s.timestamp - s.start_timestamp, origin, data: s.data || {}, status: s.status });
-      } else if (type === "span") {
-        for (const s of body.items || [body]) {
-          const data = Object.fromEntries(Object.entries(s.attributes || {}).map(([k, v]) => [k, v?.value ?? v]));
-          spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: data["sentry.op"], name: s.name, seconds: s.end_timestamp - s.start_timestamp, start: s.start_timestamp, origin, data, status: s.status });
-        }
+    for (let i = 0; i + 1 < rows.length; i += 2) yield { origin, type: JSON.parse(rows[i] || "{}").type, body: JSON.parse(rows[i + 1] || "{}") };
+  }
+}
+
+/** Every span in some envelopes: { trace, id, parent, op, name, seconds, origin, data }. */
+export function spansIn(envelopes) {
+  const spans = [];
+  for (const { origin, type, body } of itemsIn(envelopes)) {
+    if (type === "transaction") {
+      const root = body.contexts.trace;
+      spans.push({ trace: root.trace_id, id: root.span_id, parent: root.parent_span_id, op: root.op, name: body.transaction, seconds: body.timestamp - body.start_timestamp, origin, data: root.data || {}, status: root.status });
+      for (const s of body.spans || []) spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: s.op, name: s.description, seconds: s.timestamp - s.start_timestamp, origin, data: s.data || {}, status: s.status });
+    } else if (type === "span") {
+      for (const s of body.items || [body]) {
+        const data = Object.fromEntries(Object.entries(s.attributes || {}).map(([k, v]) => [k, v?.value ?? v]));
+        spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: data["sentry.op"], name: s.name, seconds: s.end_timestamp - s.start_timestamp, start: s.start_timestamp, origin, data, status: s.status });
       }
     }
   }
   return spans;
 }
+
+/** The errors in some envelopes. Sentry opens an issue for each group of them. */
+export const errorsIn = (envelopes) => [...itemsIn(envelopes)].filter((item) => item.type === "event").map((item) => item.body);
+
+export const spansOf = (name) => spansIn(envelopesOf(name));
+
+/**
+ * The tool calls, each once. Before release 2.1.0 the school's frame recorded its side of a call
+ * as a second gen_ai.execute_tool, and only that one has `bridge.caller`.
+ */
+export const toolCallsIn = (spans) => spans.filter((s) => s.op === "gen_ai.execute_tool" && !s.data["bridge.caller"]);
 
 const sum = (list) => list.reduce((a, b) => a + b, 0);
 const at = (list, q) => { const s = [...list].sort((a, b) => a - b); return s.length ? s[Math.max(0, Math.ceil(q * s.length) - 1)] : null; };
@@ -41,7 +57,8 @@ const range = (list) => ({ n: list.length, min: at(list, 0), median: at(list, 0.
 const round = (n, d = 2) => Math.round(n * 10 ** d) / 10 ** d;
 
 export function report(name) {
-  const spans = spansOf(name);
+  const envelopes = envelopesOf(name);
+  const spans = spansIn(envelopes);
   const byId = new Map(spans.map((s) => [s.id, s]));
   // The seconds each hidden frame under a handoff took to open.
   const under = (s, top) => { for (let p = byId.get(s.parent); p; p = byId.get(p.parent)) if (p.id === top.id) return true; return false; };
@@ -62,6 +79,9 @@ export function report(name) {
     schoolFrame: spans.some((s) => s.trace === r.trace && s.origin.includes("tausi") && byId.has(s.parent)),
   }));
   const chats = spans.filter((s) => s.op === "gen_ai.chat");
+  const tools = toolCallsIn(spans);
+  // Release 2.1.0 says at once that a turn began. Older recordings have none of these.
+  const started = spans.filter((s) => s.op === "ui.chat.started").length;
   return {
     handoffs, runs,
     totals: {
@@ -71,6 +91,8 @@ export function report(name) {
       handoffsWithAnAccountNumberInTheText: handoffs.filter((h) => h.account).length, timesPromise: range(handoffs.map((h) => h.times).filter(Boolean)), handoffSeconds: range(handoffs.map((h) => h.seconds)), frameSecondsPerHandoff: range(handoffs.map((h) => h.frameSeconds)),
       turnSeconds: range(runs.map((r) => r.seconds)), shareSpentByOtherSite: round(sum(runs.map((r) => r.others || 0)) / (sum(runs.map((r) => r.spent || 0)) || 1), 3),
       unansweredTurns: runs.filter((r) => r.unanswered).length, askedToOpenAWindow: spans.filter((s) => s.op === "human.window").length,
+      toolCalls: tools.length, failedToolCalls: tools.filter((s) => s.status === "error").length,
+      startedTurns: started, turnsNobodyHeardFrom: started ? started - runs.length : null, errorsSent: errorsIn(envelopes).length,
       silentTurns: runs.filter((r) => r.silent).length, turnsWithSchoolFrameSpan: runs.filter((r) => r.schoolFrame).length,
     },
   };

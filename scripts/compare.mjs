@@ -30,7 +30,7 @@ function side(names) {
   const answered = turns.filter((t) => !t.timedOut);
   return {
     "Messages answered": `${answered.length} of ${turns.length}`,
-    "Slowest wait for the school's page (answered chats only)": `${Math.max(...first).toFixed(1)} s`,
+    "Slowest first opening of the school's page (answered chats only)": `${Math.max(...first).toFixed(1)} s`,
     "Median time to an answer (answered chats only)": `${middle(answered.map((t) => t.seconds)).toFixed(1)} s`,
     "Median tokens the school's agent spent": n0(middle(spent)),
     "Most tokens the school's agent spent": n0(Math.max(...spent)),
