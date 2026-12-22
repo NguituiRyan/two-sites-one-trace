@@ -4,12 +4,18 @@
  "fps": 30,
  "parts": 12,
  "only": [
-  0,
-  6
+  1,
+  2,
+  3,
+  4,
+  5
  ],
  "crf": 14,
  "workers": 3,
- "audio": "",
+ "audio": "film/audio/mix.flac",
  "name": "film",
- "note": "two parts first, to measure the cost: 12 parts x 293 frames, expected 7.2 h at 12 samples"
+ "note": "parts 0 and 6 took 34 and 43 minutes. Hours before this run: 1.82. This batch: 5 parts x about 38 min = 3.2 h. The last 5 follow after a look at the hours",
+ "from_runs": [
+  51101744921
+ ]
 }
