@@ -1,0 +1,114 @@
+{
+ "name": "slow-frame-after",
+ "when": "2026-12-22T00:03:45.059Z",
+ "model": "claude-haiku-5-5",
+ "visitor": "scripted: waits 1.5 s on the consent card",
+ "relay": {
+  "calls": 7,
+  "input": 45458,
+  "output": 970,
+  "failed": []
+ },
+ "sentry": {
+  "ok": 0,
+  "failed": 0,
+  "errors": []
+ },
+ "turns": [
+  {
+   "case": 1,
+   "round": 0,
+   "say": "Is this letter genuine? Please ask the school.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 15,000 of your AI tokens\n“Please verify the Grade 10 admission letter whose admission number and check code were passed to you privately. Confirm whether it is genuin”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 32.5,
+   "reply": "Yes, the school confirms the letter is genuine. Tausi Ridge Senior School says it is genuine and the category matches (Category A boarding).\n\nDo not pay into the account on this letter. It is not the school's official account.\n\nThe school's record also differs from the letter on 4 fee lines. I can't show the official figures here, but the letter's total is still over the cap:\n\nLetter total: KES 65,254, which is KES 11,700 over the maximum of KES 53,554.\nNot allowed: Tuition, KES 1,500. Parents pay no tuition.\nUnapproved levies: Remedial, Development and Motivation, KES 10,200 in total. Ask the school for written approval, and pay nothing extra without an official receipt.\n\nAsk the school office for the correct payment account in writing before paying anything.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  }
+ ],
+ "handoffs": [
+  {
+   "trace": "8cb5025dad7a47f9a38c390897c54153",
+   "limit": 15000,
+   "spent": 6226,
+   "in": 5921,
+   "out": 305,
+   "calls": 2,
+   "seconds": 2.92,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  }
+ ],
+ "runs": [
+  {
+   "trace": "8cb5025dad7a47f9a38c390897c54153",
+   "input": "Is this letter genuine? Please ask the school.",
+   "seconds": 30.17,
+   "spent": 46428,
+   "own": 40202,
+   "others": 6226,
+   "calls": 7,
+   "humanMs": 1890,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  }
+ ],
+ "totals": {
+  "traces": 1,
+  "spans": 21,
+  "chatSpans": 7,
+  "input": 45458,
+  "output": 970,
+  "handoffSpend": {
+   "n": 1,
+   "min": 6226,
+   "median": 6226,
+   "p95": 6226,
+   "max": 6226
+  },
+  "handoffsThatAskedTheClerk": 0,
+  "clerkShareOfHandoffSpend": 0,
+  "handoffsWithAnAccountNumberInTheText": 0,
+  "timesPromise": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "handoffSeconds": {
+   "n": 1,
+   "min": 2.92,
+   "median": 2.92,
+   "p95": 2.92,
+   "max": 2.92
+  },
+  "frameSecondsPerHandoff": {
+   "n": 1,
+   "min": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "turnSeconds": {
+   "n": 1,
+   "min": 30.17,
+   "median": 30.17,
+   "p95": 30.17,
+   "max": 30.17
+  },
+  "shareSpentByOtherSite": 0.134,
+  "unansweredTurns": 0,
+  "askedToOpenAWindow": 0,
+  "silentTurns": 0,
+  "turnsWithSchoolFrameSpan": 1
+ }
+}

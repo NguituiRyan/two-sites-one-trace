@@ -1,0 +1,115 @@
+{
+ "name": "low-limit",
+ "when": "2026-12-22T00:04:00.220Z",
+ "model": "claude-haiku-5-5",
+ "visitor": "scripted: waits 1.5 s on the consent card",
+ "relay": {
+  "calls": 5,
+  "input": 32327,
+  "output": 684,
+  "failed": []
+ },
+ "sentry": {
+  "ok": 0,
+  "failed": 0,
+  "errors": []
+ },
+ "turns": [
+  {
+   "case": 1,
+   "round": 0,
+   "say": "Is this letter genuine? Please ask the school.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 5,000 of your AI tokens\n“Please verify whether the Grade 10 admission letter whose codes were sent privately is genuine, for the January 2027 intake.”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 10.8,
+   "reply": "I could not confirm the letter. Tausi Ridge's site stopped at its 5,000-token limit before it answered, so the school has not verified the letter. I have not retried, as the school's site asked.\n\nThe letter is still unverified, so I have not compared its payment account with the school's record. The fee check still stands: the letter asks KES 65,254, which is KES 11,700 over the KES 53,554 maximum. Three charges (KES 10,200) are not in the Ministry's fee guidelines, and tuition of KES 1,500 is not allowed.\n\nBefore you pay anything, ask the school directly for written confirmation that the letter is genuine. You can also use the school's site at http://tausi.localhost:8193/ to try the check again later.",
+   "schoolResult": "Not checked with the school yet.",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  }
+ ],
+ "handoffs": [
+  {
+   "trace": "efc3039e74f14d1d92ee20a5a8358cbe",
+   "limit": 5000,
+   "spent": 3023,
+   "in": 2885,
+   "out": 138,
+   "calls": 1,
+   "seconds": 1.08,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false,
+   "stopped": true
+  }
+ ],
+ "runs": [
+  {
+   "trace": "efc3039e74f14d1d92ee20a5a8358cbe",
+   "input": "Is this letter genuine? Please ask the school.",
+   "seconds": 8.59,
+   "spent": 33011,
+   "own": 29988,
+   "others": 3023,
+   "calls": 5,
+   "humanMs": 1901,
+   "silent": false,
+   "spans": 17,
+   "schoolFrame": true
+  }
+ ],
+ "totals": {
+  "traces": 1,
+  "spans": 17,
+  "chatSpans": 5,
+  "input": 32327,
+  "output": 684,
+  "handoffSpend": {
+   "n": 1,
+   "min": 3023,
+   "median": 3023,
+   "p95": 3023,
+   "max": 3023
+  },
+  "handoffsThatAskedTheClerk": 0,
+  "clerkShareOfHandoffSpend": 0,
+  "handoffsWithAnAccountNumberInTheText": 0,
+  "timesPromise": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "handoffSeconds": {
+   "n": 1,
+   "min": 1.08,
+   "median": 1.08,
+   "p95": 1.08,
+   "max": 1.08
+  },
+  "frameSecondsPerHandoff": {
+   "n": 1,
+   "min": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "turnSeconds": {
+   "n": 1,
+   "min": 8.59,
+   "median": 8.59,
+   "p95": 8.59,
+   "max": 8.59
+  },
+  "shareSpentByOtherSite": 0.092,
+  "unansweredTurns": 0,
+  "askedToOpenAWindow": 0,
+  "silentTurns": 0,
+  "turnsWithSchoolFrameSpan": 1
+ }
+}

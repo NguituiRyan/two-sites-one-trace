@@ -1,5 +1,5 @@
 // compare.mjs: the before-and-after table, worked out from the recorded spans.
-//   node scripts/compare.mjs before-1,before-2 after-1,after-2
+//   node scripts/compare.mjs before after      (each side can be several runs: a,b)
 // A chat that never finished counts as a chat: messages come from the driver's own record,
 // not from the traces, because a hung chat may have no finished span at all.
 import { readFileSync } from "node:fs";
@@ -30,11 +30,11 @@ function side(names) {
   const answered = turns.filter((t) => !t.timedOut);
   return {
     "Messages answered": `${answered.length} of ${turns.length}`,
-    "Slowest wait for the school's page": `${Math.max(...first).toFixed(1)} s`,
-    "Time to an answer, middle (answered chats only)": `${middle(answered.map((t) => t.seconds)).toFixed(1)} s`,
-    "Tokens the school's agent spent, middle": n0(middle(spent)),
-    "Tokens the school's agent spent, most": n0(Math.max(...spent)),
-    "Cost of one handoff, middle": `${middle(handoffs.map(cents)).toFixed(2)} US cents`,
+    "Slowest wait for the school's page (answered chats only)": `${Math.max(...first).toFixed(1)} s`,
+    "Median time to an answer (answered chats only)": `${middle(answered.map((t) => t.seconds)).toFixed(1)} s`,
+    "Median tokens the school's agent spent": n0(middle(spent)),
+    "Most tokens the school's agent spent": n0(Math.max(...spent)),
+    "Median cost of one handoff": `${middle(handoffs.map(cents)).toFixed(2)} US cents`,
     "What the card told the parent": handoffs[0].data["handoff.limit"] ? `up to ${n0(handoffs[0].data["handoff.limit"])}` : `about ${n0(middle(handoffs.map((h) => h.data["handoff.promised"])))}`,
     "Handoffs that also asked the clerk": `${handoffs.filter((h) => clerk(h).length).length} of ${handoffs.length}`,
     "Handoffs with an account number in a model's text": `${handoffs.filter((h) => wrote(h).includes("[account]")).length} of ${handoffs.length}`,

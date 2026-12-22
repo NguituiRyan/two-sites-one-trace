@@ -16,7 +16,9 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 | `scripts/report.mjs` | Works out promised and spent tokens from the same spans Sentry receives |
 | `scripts/tree.mjs` | Prints one trace as a tree |
 | `sites/` | Copies of Karo Desk and Tausi Ridge, with the tracing in them |
-| `runs/` | The results of each measured run |
+| `scripts/compare.mjs` | Prints the before-and-after table below |
+| `scripts/send.mjs` | Sends recorded envelopes on to a Sentry project |
+| `runs/` | Each measured run: its results, and every envelope it sent |
 
 ## How one trace crosses two sites
 
@@ -27,6 +29,30 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 5. The school's own tools run in a hidden frame on the school's origin. `sentry-trace` and `baggage` normally travel as HTTP headers. Here they travel inside the `postMessage` that calls the tool, and the frame continues the trace.
 
 Browsers have no `AsyncLocalStorage`, so nothing here relies on an "active" span. Every span names its parent.
+
+## What it found
+
+Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before` is the old release.
+
+| | Before | After |
+| --- | --- | --- |
+| Messages answered | 9 of 12 | 12 of 12 |
+| Slowest wait for the school's page (answered chats only) | 7.8 s | 21.7 s |
+| Median time to an answer (answered chats only) | 27.6 s | 33.0 s |
+| Median tokens the school's agent spent | 12,725 | 6,465 |
+| Most tokens the school's agent spent | 16,067 | 9,601 |
+| Median cost of one handoff | 0.19 US cents | 0.09 US cents |
+| What the card told the parent | about 260 | up to 30,000 |
+| Handoffs that also asked the clerk | 9 of 9 | 0 of 12 |
+| Handoffs with an account number in a model's text | 8 of 9 | 0 of 12 |
+
+- **Chats that hung.** Reading the school's tool list could fall back to asking the parent to open the school's window, with no time limit. The tracing now closes such a turn as an error, because a span that never ends is never sent.
+- **A promise 45 to 65 times too low.** The consent card guessed from the length of the question. It now states a limit, and `runtime/allowance.js` keeps it.
+- **An account number in a model's text.** One sentence in Karo Desk's instructions asked the school for it.
+
+The new release ran with a limit of 30,000 tokens. It was lowered to 15,000 afterwards, because no chat needed more than 9,601. The old chats all ran first, and the laptop was busier for the new ones.
+
+`node scripts/compare.mjs before after` prints this table from the envelopes in `runs/envelopes/`. `slow-frame-before`, `slow-frame-after` and `low-limit` are single forced tests (`SLOW_FRAME_MS=12000`, `TOKEN_LIMIT=5000`).
 
 ## Run it
 

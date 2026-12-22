@@ -1,0 +1,101 @@
+{
+ "name": "slow-frame-before",
+ "when": "2026-12-21T23:54:41.249Z",
+ "model": "claude-haiku-5-5",
+ "visitor": "scripted: waits 1.5 s on the consent card",
+ "relay": {
+  "calls": 3,
+  "input": 21218,
+  "output": 186,
+  "failed": []
+ },
+ "sentry": {
+  "ok": 0,
+  "failed": 0,
+  "errors": []
+ },
+ "turns": [
+  {
+   "case": 1,
+   "round": 0,
+   "say": "Is this letter genuine? Please ask the school.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · est. ~242 tokens\n“Please verify the Grade 10 admission letter whose codes were passed privately. Confirm whether it is genuine, and share the school's officia”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 120.7,
+   "reply": "",
+   "schoolResult": "Not checked with the school yet.",
+   "timedOut": true,
+   "dialog": "",
+   "status": "Contacting Tausi Ridge…",
+   "errors": []
+  }
+ ],
+ "handoffs": [],
+ "runs": [
+  {
+   "trace": "fa5059d6832a447686df51c838e077cc",
+   "input": "Is this letter genuine? Please ask the school.",
+   "seconds": 100.01,
+   "spent": 21404,
+   "own": 21404,
+   "others": 0,
+   "calls": 3,
+   "humanMs": 1649,
+   "silent": false,
+   "unanswered": "still waiting after 100 seconds",
+   "spans": 12,
+   "schoolFrame": false
+  }
+ ],
+ "totals": {
+  "traces": 1,
+  "spans": 12,
+  "chatSpans": 3,
+  "input": 21218,
+  "output": 186,
+  "handoffSpend": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "handoffsThatAskedTheClerk": 0,
+  "clerkShareOfHandoffSpend": 0,
+  "handoffsWithAnAccountNumberInTheText": 0,
+  "timesPromise": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "handoffSeconds": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "frameSecondsPerHandoff": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "turnSeconds": {
+   "n": 1,
+   "min": 100.01,
+   "median": 100.01,
+   "p95": 100.01,
+   "max": 100.01
+  },
+  "shareSpentByOtherSite": 0,
+  "unansweredTurns": 1,
+  "askedToOpenAWindow": 1,
+  "silentTurns": 0,
+  "turnsWithSchoolFrameSpan": 0
+ }
+}

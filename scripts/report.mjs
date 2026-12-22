@@ -1,17 +1,20 @@
-// Reads the envelopes one run sent (runs/raw/<name>.jsonl) and works out what each handoff
+// Reads the envelopes one run sent (runs/envelopes/ or runs/raw/<name>.jsonl) and works out what each handoff
 // promised and what it cost. These are the same spans Sentry has, so the numbers must agree.
 //
 //   node scripts/report.mjs <name>
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
+/** The runs behind the post are kept in runs/envelopes. New ones go to runs/raw, which git ignores. */
+const recording = (name) => ["envelopes", "raw"].map((folder) => path.join(ROOT, "runs", folder, `${name}.jsonl`)).find(existsSync);
+
 /** Every span in a run: { trace, id, parent, op, name, seconds, origin, data }. */
 export function spansOf(name) {
   const spans = [];
-  for (const line of readFileSync(path.join(ROOT, "runs", "raw", `${name}.jsonl`), "utf8").split("\n").filter(Boolean)) {
+  for (const line of readFileSync(recording(name), "utf8").split("\n").filter(Boolean)) {
     const { origin, envelope } = JSON.parse(line);
     const [, ...rows] = envelope.split("\n");
     for (let i = 0; i + 1 < rows.length; i += 2) {

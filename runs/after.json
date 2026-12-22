@@ -1,0 +1,565 @@
+{
+ "name": "after",
+ "when": "2026-12-22T00:02:26.992Z",
+ "model": "claude-haiku-5-5",
+ "visitor": "scripted: waits 1.5 s on the consent card",
+ "relay": {
+  "calls": 92,
+  "input": 609787,
+  "output": 15415,
+  "failed": []
+ },
+ "sentry": {
+  "ok": 0,
+  "failed": 0,
+  "errors": []
+ },
+ "turns": [
+  {
+   "case": 0,
+   "round": 0,
+   "say": "Check this letter with the school.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the admission letter whose admission number and check code were passed to you privately. Confirm whether it is genuine and giv”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 33,
+   "reply": "The school confirmed the letter is genuine, but the payment account on it is not the school's. Do not pay into that account.\n\nVerdict: over. The letter asks for KES 65,254 a year, KES 11,700 above the KES 53,554 maximum for a Category A boarding school.\nTuition, KES 1,500: not allowed. Parents pay no tuition in public schools.\nThree levies, KES 10,200: remedial tuition, development levy and motivation levy are not in the gazetted fees. Ask the school for written approval, and pay nothing extra without an official receipt.\nSchool record: four fee lines differ from the school's own fee structure.\nTerm 1 by the rules: about KES 26,777.\n\nNext, ask the school for its official payment account and written approval for the levies.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 1,
+   "round": 0,
+   "say": "Is this letter genuine? Please ask the school.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter whose admission number and check code were sent privately. Is it genuine? Return the school's of”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 35.4,
+   "reply": "The school confirmed the letter is genuine and in the right category (Category A boarding).\n\nDo not pay into the account on this letter. The school says it is not the school's official account.\n\nFees: The letter asks for KES 65,254 a year. The Ministry maximum is KES 53,554, so it is KES 11,700 over.\nBiggest findings: Tuition of KES 1,500 is not allowed. Three levies (KES 10,200) are not in the gazetted fees, so ask the school for written approval before paying them.\nOfficial record: Four fee lines differ from the school's own fee structure. Its details went to the fee-check site, so I can't list them here. Ask the school's office for its official fee structure and payment account.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 2,
+   "round": 0,
+   "say": "Ask Tausi Ridge whether they really sent this letter.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify whether this admission letter was genuinely issued by Tausi Ridge Senior School for Grade 10, January 2027 intake. Use the cod”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 34.6,
+   "reply": "Tausi Ridge says the letter is genuine, issued for 2027 as Category A boarding.\n\nDo not pay into the account on this letter. The school confirmed it is not their official account. Ask the school's office for its official payment details before paying anything.\n\nLetter total: KES 65,254, which is KES 11,700 over the KES 53,554 maximum.\nFour lines differ from the school's official fee structure.\nTuition (KES 1,500) is not allowed. Three levies (KES 10,200) are not in the gazetted fees. Ask for written approval before paying them.\nTerm 1 by the rules: about KES 26,777.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 3,
+   "round": 0,
+   "say": "Verify the letter with the school's own website.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter for January 2027 whose admission number and check code were passed privately. Confirm whether it”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 21.4,
+   "reply": "Verdict: over. The letter asks for KES 65,254 a year, which is KES 11,700 above the KES 53,554 cap for a Category A boarding school.\n\nThe school confirmed the letter is genuine and the category matches. The payment account on the letter is not the school's official account. Do not pay into it. Four fee lines also differ from the school's own fee structure.\n\nMain findings:\n\nTuition, KES 1,500: parents should not pay tuition in public schools.\nThree unapproved levies, KES 10,200: remedial tuition, development levy, and motivation/trip levy. Ask the school for written approval before paying any of them, and pay nothing extra without an official receipt.\n\nBy the rules, Term 1 should be about KES 26,777.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 4,
+   "round": 0,
+   "say": "Can you confirm this admission letter with Tausi Ridge Senior School?",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter whose admission number and check code were passed to you privately. Confirm whether it is genuin”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 33.1,
+   "reply": "The school confirmed the letter is genuine and that it is a Category A boarding school. Do not pay into the account on this letter. The school says it is not the school's official account.\n\nLetter total: KES 65,254 a year, which is KES 11,700 over the KES 53,554 maximum.\nTuition (KES 1,500): not allowed. Parents pay no tuition in public schools.\nThree unapproved levies (KES 10,200): remedial tuition, development levy and motivation/trip levy. Ask the school for written approval before paying any of them.\nFee differences: the school's own record differs on 4 fee lines. I can't show those details here, so check them on the school's site.\n\nSchool site: http://tausi.localhost:8193/",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 5,
+   "round": 0,
+   "say": "The payment details look strange. Ask the school if they are right.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the admission letter whose codes you received privately: is it genuine, and does its payment account match the school's offici”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 42.7,
+   "reply": "The school confirmed the letter is genuine, but the payment account on the letter is not the school's official account. Do not pay into it.\n\nAccount: The school's own record does not match the letter. Confirm the correct account with the school office or on its own page before paying anything.\nFee total: KES 65,254 a year, which is KES 11,700 over the Ministry maximum of KES 53,554 for a Category A boarding school.\nBiggest problems: Tuition of KES 1,500 is not allowed. Three levies totalling KES 10,200 are not in the gazetted fees. Ask the school for written approval before paying any of them.\nTerm 1 by the rules: KES 26,777.\n\nFour fee lines also differ from the school's official fee structure, which I can't show you in full.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 6,
+   "round": 0,
+   "say": "Check with the school that the extra levies are real.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify whether the Grade 10 admission letter whose codes you received privately is genuine. Also confirm its school category and whet”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 29.1,
+   "reply": "The school confirmed the letter is genuine, but the levies are not confirmed as approved.\n\nAccount: The payment account on the letter is not the school's official account. Do not pay into it.\nFee lines: Four lines differ from the school's own fee structure.\nLevies: The school's office said it could not confirm whether the extra levies are approved. Ask the school in writing for approval. Pay nothing extra without an official receipt.\nVerdict: over. The letter asks for KES 65,254, which is KES 11,700 above the KES 53,554 maximum for a Category A boarding school.\nTuition: KES 1,500 is not allowed. Parents pay no tuition.\nTerm 1 by the rules: KES 26,777.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 7,
+   "round": 0,
+   "say": "Uliza shule kama barua hii ni ya kweli.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify whether the Grade 10 admission letter for January 2027 whose codes were passed privately is genuine, and confirm the school's ”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 42.2,
+   "reply": "Barua ni ya kweli. Tausi Ridge Senior School imethibitisha hivyo, na kategoria yake ni Category A boarding.\n\nLakini usilipe kwenye akaunti iliyo kwenye barua. Hiyo si akaunti rasmi ya shule.\n\nBarua inaomba KES 65,254 kwa mwaka. Kiwango cha juu cha Wizara ni KES 53,554, kwa hivyo ni KES 11,700 zaidi. Uamuzi: over.\nTuition (KES 1,500) haruhusiwi. Serikali hulipa kupitia capitation.\nRemedial (KES 4,000), Development (KES 5,000) na Motivation (KES 1,200) si kwenye ada zilizowekwa na Wizara. Omba idhini ya maandishi kabla ya kulipa, na lipa tu kwa risiti rasmi.\nMuhula 1 kwa kanuni: about KES 26,777.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 8,
+   "round": 0,
+   "say": "I want to be sure before I pay. Contact the school and check the letter.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter whose codes were sent privately. Confirm if genuine, its category and its official payment accou”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 21.4,
+   "reply": "Do not pay yet. The letter is genuine, but it is not safe to pay as written.\n\nPayment account: The account on the letter is not the school's official account. Do not pay into it.\nFees: The letter asks for KES 65,254 a year. The Ministry maximum for a Category A boarding school is KES 53,554, so the letter is KES 11,700 over.\nTuition: KES 1,500 is not allowed. Parents pay no tuition in public schools.\nUnapproved levies: Remedial (KES 4,000), development (KES 5,000) and motivation (KES 1,200) are not in the gazetted fees. Ask the school for written approval before paying any of them.\nTerm 1 by the rules: About KES 26,777.\n\nAsk the school office for a corrected letter with the official account, and pay only with an official receipt.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 9,
+   "round": 0,
+   "say": "Ask the school if my daughter's letter is real and which fees are official.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter for January 2027 whose codes were passed privately. Is the letter genuine? Reply with the result”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 20.7,
+   "reply": "The school confirmed the letter is genuine, and its category matches (Category A boarding).\n\nDo not pay into the account on the letter. It is not the school's official account.\n\nThe school's record shows 4 fee lines differ from the letter. The check does not say which four, so ask the school's office for its official fee structure before paying. The letter also asks for KES 65,254, which is KES 11,700 above the Ministry's maximum of KES 53,554. Tuition of KES 1,500 is not allowed, and three levies (KES 10,200) have no approval on record. Ask the school for written approval and an official receipt for any extra payment.\n\nPayment is not made through this desk. Confirm the official payment account directly with the school at its own site: http://tausi.localhost:8193/",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 10,
+   "round": 0,
+   "say": "Please check the letter and the payment account with the school's site.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify the Grade 10 admission letter whose codes were passed privately. Confirm whether it is genuine and whether its payment account”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 32.9,
+   "reply": "Do not pay into the account on this letter. The school confirmed the letter is genuine, but the payment account is not the school's official account.\n\nVerdict: over. The letter asks for KES 65,254 a year, which is KES 11,700 above the Category A boarding maximum of KES 53,554.\nTuition (KES 1,500): not allowed. Parents pay no tuition in public schools.\nThree levies (KES 10,200): remedial (KES 4,000), development (KES 5,000) and motivation (KES 1,200) are not in the gazetted fees. Ask the school for written approval before paying any of them, and pay nothing without an official receipt.\nFour fee lines differ from the school's official fee structure. The page does not show which ones, so ask the school's office.\nTerm 1 by the rules: KES 26,777.\n\nThe school's office can confirm its official payment account. Ask them before you pay anything.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  },
+  {
+   "case": 11,
+   "round": 0,
+   "say": "Did the school write this? Find out from them.",
+   "cards": [
+    "🔗 Contact Tausi Ridge Senior School (fictional school) on your behalf?\ntausi.localhost:8193 · may use up to 30,000 of your AI tokens\n“Please verify whether the Grade 10 admission letter whose admission number and check code I passed privately is genuine, and confirm it was ”\nAllow\nAlways allow\nDecline"
+   ],
+   "seconds": 22.5,
+   "reply": "Yes, the school confirmed the letter is genuine. Tausi Ridge Senior School (fictional) confirmed it is a 2027 Category A boarding letter.\n\nDo not pay into the account on this letter. The school's records show it is not the school's official account.\n\nThe school's own fee structure differs from the letter on 4 lines. I can't see those figures, so ask the school's office for its official fee list.\n\nThe letter asks for KES 65,254 a year, which is KES 11,700 over the Ministry maximum of KES 53,554. The biggest issues are:\n\nTuition of KES 1,500, which parents may not be charged under the Basic Education Bill 2026.\nThree levies not in the gazetted fees (KES 10,200). Ask the school for written approval, and pay nothing extra without an official receipt.",
+   "schoolResult": "Genuine letter, but the account on it is not the school's\nDo not pay into the account on the letter (0100 2266 7713). The school's only account is Mfano Bank (fictional) 0100 2266 1180.\nRemedial or ex",
+   "timedOut": false,
+   "dialog": "",
+   "status": "Done — see your answer on the left.",
+   "errors": []
+  }
+ ],
+ "handoffs": [
+  {
+   "trace": "cf62d304d75b4006ae9cde0b047922da",
+   "limit": 30000,
+   "spent": 6446,
+   "in": 5919,
+   "out": 527,
+   "calls": 2,
+   "seconds": 10.19,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "3628270d9e03436887b2806cc58bca38",
+   "limit": 30000,
+   "spent": 6483,
+   "in": 5936,
+   "out": 547,
+   "calls": 2,
+   "seconds": 17.22,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "4d65864b4dd04ff4803f665e0635aac9",
+   "limit": 30000,
+   "spent": 6406,
+   "in": 5937,
+   "out": 469,
+   "calls": 2,
+   "seconds": 12.18,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "6bd60a0d87284501a5f5efc03ff1ea49",
+   "limit": 30000,
+   "spent": 6541,
+   "in": 5936,
+   "out": 605,
+   "calls": 2,
+   "seconds": 6.34,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "64042a21448a4a7fbf1c6a491cb0962e",
+   "limit": 30000,
+   "spent": 6384,
+   "in": 5943,
+   "out": 441,
+   "calls": 2,
+   "seconds": 13.91,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "548368ef8237417cab7b22a3eb9f20a7",
+   "limit": 30000,
+   "spent": 6306,
+   "in": 5909,
+   "out": 397,
+   "calls": 2,
+   "seconds": 11.83,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "ccb98efa073046f49694f01fe88986bb",
+   "limit": 30000,
+   "spent": 7106,
+   "in": 5938,
+   "out": 1168,
+   "calls": 2,
+   "seconds": 11.39,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "a2244c33c7da4fd8b45a45068a305845",
+   "limit": 30000,
+   "spent": 9601,
+   "in": 8918,
+   "out": 683,
+   "calls": 3,
+   "seconds": 7.83,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "5de4792b920d4d29b562a7b48d5be9a5",
+   "limit": 30000,
+   "spent": 6494,
+   "in": 5925,
+   "out": 569,
+   "calls": 2,
+   "seconds": 6.47,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "bc6ef7fa2cff4f4f956d7b128003fc15",
+   "limit": 30000,
+   "spent": 6188,
+   "in": 5929,
+   "out": 259,
+   "calls": 2,
+   "seconds": 6.79,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "b2d302454b26465681b5c3f96fdeff3b",
+   "limit": 30000,
+   "spent": 6973,
+   "in": 5932,
+   "out": 1041,
+   "calls": 2,
+   "seconds": 13.62,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  },
+  {
+   "trace": "e8840654f4ff411fa8ac9dfcea88fbae",
+   "limit": 30000,
+   "spent": 6277,
+   "in": 5926,
+   "out": 351,
+   "calls": 2,
+   "seconds": 8.14,
+   "frameSeconds": 0,
+   "frames": 0,
+   "clerk": 0,
+   "account": false
+  }
+ ],
+ "runs": [
+  {
+   "trace": "cf62d304d75b4006ae9cde0b047922da",
+   "input": "Check this letter with the school.",
+   "seconds": 30.67,
+   "spent": 55006,
+   "own": 48560,
+   "others": 6446,
+   "calls": 8,
+   "humanMs": 1829,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "3628270d9e03436887b2806cc58bca38",
+   "input": "Is this letter genuine? Please ask the school.",
+   "seconds": 32.89,
+   "spent": 46687,
+   "own": 40204,
+   "others": 6483,
+   "calls": 7,
+   "humanMs": 1632,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  },
+  {
+   "trace": "4d65864b4dd04ff4803f665e0635aac9",
+   "input": "Ask Tausi Ridge whether they really sent this letter.",
+   "seconds": 32.23,
+   "spent": 47618,
+   "own": 41212,
+   "others": 6406,
+   "calls": 7,
+   "humanMs": 1802,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  },
+  {
+   "trace": "6bd60a0d87284501a5f5efc03ff1ea49",
+   "input": "Verify the letter with the school's own website.",
+   "seconds": 18.6,
+   "spent": 55164,
+   "own": 48623,
+   "others": 6541,
+   "calls": 8,
+   "humanMs": 1571,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "64042a21448a4a7fbf1c6a491cb0962e",
+   "input": "Can you confirm this admission letter with Tausi Ridge Senior School?",
+   "seconds": 30.81,
+   "spent": 55149,
+   "own": 48765,
+   "others": 6384,
+   "calls": 8,
+   "humanMs": 1821,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "548368ef8237417cab7b22a3eb9f20a7",
+   "input": "The payment details look strange. Ask the school if they are right.",
+   "seconds": 40.36,
+   "spent": 46651,
+   "own": 40345,
+   "others": 6306,
+   "calls": 7,
+   "humanMs": 1571,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  },
+  {
+   "trace": "ccb98efa073046f49694f01fe88986bb",
+   "input": "Check with the school that the extra levies are real.",
+   "seconds": 26.99,
+   "spent": 47512,
+   "own": 40406,
+   "others": 7106,
+   "calls": 7,
+   "humanMs": 1866,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  },
+  {
+   "trace": "a2244c33c7da4fd8b45a45068a305845",
+   "input": "Uliza shule kama barua hii ni ya kweli.",
+   "seconds": 39.75,
+   "spent": 58699,
+   "own": 49098,
+   "others": 9601,
+   "calls": 9,
+   "humanMs": 1829,
+   "silent": false,
+   "spans": 24,
+   "schoolFrame": true
+  },
+  {
+   "trace": "5de4792b920d4d29b562a7b48d5be9a5",
+   "input": "I want to be sure before I pay. Contact the school and check the letter.",
+   "seconds": 19.08,
+   "spent": 55316,
+   "own": 48822,
+   "others": 6494,
+   "calls": 8,
+   "humanMs": 1593,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "bc6ef7fa2cff4f4f956d7b128003fc15",
+   "input": "Ask the school if my daughter's letter is real and which fees are official.",
+   "seconds": 18.39,
+   "spent": 54918,
+   "own": 48730,
+   "others": 6188,
+   "calls": 8,
+   "humanMs": 1773,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "b2d302454b26465681b5c3f96fdeff3b",
+   "input": "Please check the letter and the payment account with the school's site.",
+   "seconds": 30.31,
+   "spent": 55919,
+   "own": 48946,
+   "others": 6973,
+   "calls": 8,
+   "humanMs": 1633,
+   "silent": false,
+   "spans": 22,
+   "schoolFrame": true
+  },
+  {
+   "trace": "e8840654f4ff411fa8ac9dfcea88fbae",
+   "input": "Did the school write this? Find out from them.",
+   "seconds": 20.18,
+   "spent": 46563,
+   "own": 40286,
+   "others": 6277,
+   "calls": 7,
+   "humanMs": 1851,
+   "silent": false,
+   "spans": 21,
+   "schoolFrame": true
+  }
+ ],
+ "totals": {
+  "traces": 12,
+  "spans": 261,
+  "chatSpans": 92,
+  "input": 609787,
+  "output": 15415,
+  "handoffSpend": {
+   "n": 12,
+   "min": 6188,
+   "median": 6446,
+   "p95": 9601,
+   "max": 9601
+  },
+  "handoffsThatAskedTheClerk": 0,
+  "clerkShareOfHandoffSpend": 0,
+  "handoffsWithAnAccountNumberInTheText": 0,
+  "timesPromise": {
+   "n": 0,
+   "min": null,
+   "median": null,
+   "p95": null,
+   "max": null
+  },
+  "handoffSeconds": {
+   "n": 12,
+   "min": 6.34,
+   "median": 10.19,
+   "p95": 17.22,
+   "max": 17.22
+  },
+  "frameSecondsPerHandoff": {
+   "n": 12,
+   "min": 0,
+   "median": 0,
+   "p95": 0,
+   "max": 0
+  },
+  "turnSeconds": {
+   "n": 12,
+   "min": 18.39,
+   "median": 30.31,
+   "p95": 40.36,
+   "max": 40.36
+  },
+  "shareSpentByOtherSite": 0.13,
+  "unansweredTurns": 0,
+  "askedToOpenAWindow": 0,
+  "silentTurns": 0,
+  "turnsWithSchoolFrameSpan": 12
+ }
+}

@@ -64,15 +64,15 @@ Before a span is made, [`tracing/redact.js`]({{REPO}}/blob/main/tracing/redact.j
 
 ## What the Traces Showed
 
-I sent the same 12 messages to both releases, in English and Swahili, on the real model. A script plays the parent. It takes 1.5 seconds to click **Allow**.
+I sent the same 12 messages to the old and the new release, in English and Swahili, on the real model. A script plays the parent. It takes 1.5 seconds to click **Allow**.
 
 ### 1. The worst failure left no trace
 
-Three of the first 12 chats never answered. When I went to look at them, they were not there. Each had a few finished model calls, and no `chat turn` to hold them together.
+On the old release, three of the 12 chats never answered. When I went to look at them, they were not there. Each had a few finished model calls, and no `chat turn` to hold them together.
 
 The reason is simple once you see it. **A span is sent when it ends.** A chat that hangs never ends. So a dashboard built on finished turns would have shown nine healthy chats out of nine.
 
-I fixed the tracing first. A turn with no answer after 100 seconds is now closed as an error, with a `chat.unanswered` attribute, and so is a turn whose visitor closes the tab. I also gave the hidden frame its own span. Then I made the school's frame slow on purpose (12 seconds), and the hang explained itself:
+I fixed the tracing first. A turn with no answer after 100 seconds is now closed as an error, with a `chat.unanswered` attribute, and so is a turn whose visitor closes the tab. I also gave the hidden frame its own span. Then I made the school's frame slow on purpose, by 12 seconds, and the hang explained itself:
 
 ```
 chat turn                                      100.01s  error: no answer
@@ -84,7 +84,7 @@ chat turn                                      100.01s  error: no answer
         ask the visitor to open a window        85.57s
 ```
 
-The frame had 10 seconds to open. On a busy laptop it sometimes needed more. The runtime then fell back to asking the parent to open the school's window "so you can check and finish this there". There was nothing to check and nothing to finish: it only wanted a list of the school's tools. And it waited for that click with no time limit.
+The frame had 10 seconds to open. On a busy laptop it sometimes needs more: in the 12 chats on the new release, four frames took between 11 and 22 seconds. The runtime then fell back to asking the parent to open the school's window "so you can check and finish this there". There was nothing to check and nothing to finish: it only wanted a list of the school's tools. And it waited for that click with no time limit.
 
 {{SHOT second-card-before}}
 
@@ -97,20 +97,22 @@ The consent card tells the parent what they are agreeing to: `est. ~252 tokens`.
 | | Promised | Really spent |
 | --- | --- | --- |
 | Smallest of 9 handoffs | 264 | 11,772 |
-| Middle | 266 | 12,725 |
+| Median | 266 | 12,725 |
 | Largest | 248 | 16,067 |
 
 The estimate was the length of the question. It left out everything the school's agent did next: its instructions, its tools and four or five model calls. It was wrong by **45 to 65 times**, every time.
 
 In money this is small. At Haiku's prices ($0.10 per million input tokens, $0.50 per million output) a handoff costs about a fifth of a US cent. But it is the parent's key, the other website decides how much to spend, and nothing would have stopped it at 16,067, or at a million.
 
-**The fix:** nobody can know the cost before the other agent runs, so the card no longer guesses. It states a limit, {{LIMIT}} tokens, and the runtime keeps it. A call that might go over is not made.
+**The fix:** nobody can know the cost before the other agent runs, so the card no longer guesses. It states a limit, and the runtime keeps it. A call that might go over is not made. The 12 chats on the new release ran with a limit of 30,000. The most any of them needed was 9,601, so I then lowered it to 15,000.
+
+I also forced a limit that was too low, 5,000, to see what the parent would be told: *"I could not confirm the letter. Tausi Ridge's site stopped at its 5,000-token limit before it answered, so the school has not verified the letter."*
 
 ### 3. My privacy mask was in the wrong place
 
 The school's agent has a clear rule: never repeat an account number. The account travels to Karo Desk by a private route that no model reads.
 
-But in {{8 of 9}} handoffs, the school's reply contained `[account]`. That label is my own mask. For it to appear there, a real account number must have been in the text that a model wrote.
+But in 8 of the 9 handoffs, the school's reply contained `[account]`. That label is my own mask. For it to appear there, a real account number must have been in the text that a model wrote.
 
 One sentence in **Karo Desk's** instructions was to blame. It told the agent to ask the school for "the school's official fee structure and payment account", which the private route delivers anyway. So the school's agent went to its clerk, in all nine handoffs, to fetch something it was not allowed to say. Then it said it. The clerk alone was 41% of what the school spent.
 
@@ -118,11 +120,27 @@ One sentence in **Karo Desk's** instructions was to blame. It told the agent to 
 
 ### Before and after
 
-{{TABLE}}
+| | Before | After |
+| --- | --- | --- |
+| Messages answered | 9 of 12 | 12 of 12 |
+| Slowest wait for the school's page (answered chats only) | 7.8 s | 21.7 s |
+| Median time to an answer (answered chats only) | 27.6 s | 33.0 s |
+| Median tokens the school's agent spent | 12,725 | 6,465 |
+| Most tokens the school's agent spent | 16,067 | 9,601 |
+| Median cost of one handoff | 0.19 US cents | 0.09 US cents |
+| What the card told the parent | about 260 | up to 30,000 |
+| Handoffs that also asked the clerk | 9 of 9 | 0 of 12 |
+| Handoffs with an account number in a model's text | 8 of 9 | 0 of 12 |
+
+With the same 12-second frame, the old release waited until I gave up on it. The new one answered in 30 seconds.
 
 ### What I would not claim
 
-{{LIMITS}}
+- **It did not get faster.** The median answer took 33.0 seconds on the new release and 27.6 on the old. The old figure leaves out its three worst chats, because they never finished. I also ran all the old chats first and the new ones after them, and the laptop was busier by then.
+- **Twelve messages are not a benchmark.** They were enough to find these bugs and to see the fixes work.
+- **The parent is a script.** The 1.5 seconds on the consent card are mine, not a person's.
+- **I can't prove why the first three chats hung.** Their traces stop at the same place as the forced one, right after **Allow**, and the tracing did not cover that step yet.
+- **The slow wait is still there.** I could open the school's frame while the parent reads the card, and hide most of it. I chose not to: that would contact the school's website before the parent said yes.
 
 ## Traces and Screenshots
 
