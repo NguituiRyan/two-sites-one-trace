@@ -7,3 +7,4 @@ video/out/
 runs/smoke.json
 runs/*.log
 video/voice/
+FACTS.md
