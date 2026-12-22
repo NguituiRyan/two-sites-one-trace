@@ -6,7 +6,7 @@ One visitor message, two websites, two AI agents, one [Sentry](https://sentry.io
 
 Three of the first twelve test chats never answered, and none of the three was in Sentry as a chat: a span is sent when it ends. The traces also showed a consent card that promised 45 to 65 times too little, and a bank account number in a model's reply.
 
-Read [the post on DEV](https://dev.to/nguitui/the-chats-that-hung-were-the-ones-missing-from-sentry-one-trace-across-two-websites-2m53) or watch [the 100-second film](https://youtu.be/fnctimqDBFU).
+Read [the post on DEV](https://dev.to/nguitui/the-chats-that-hung-were-the-ones-missing-from-sentry-one-trace-across-two-websites-2m53) or watch [the two-minute film](https://youtu.be/GVL2p09i0hs).
 
 Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is fictional, and so is every family and letter.
 

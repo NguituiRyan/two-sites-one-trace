@@ -34,7 +34,7 @@ So two websites' agents work on one question, in one browser tab, with somebody 
 
 ## Demo
 
-{% youtube fnctimqDBFU %}
+{% youtube GVL2p09i0hs %}
 
 Try it at [karo-desk.vercel.app](https://karo-desk.vercel.app). No key is needed: without one, a scripted demo model walks through the same agents and tools. The live site has the three fixes below. It does not send traces, because a parent's chat is not my test data. The traced copy is in the repo.
 
