@@ -32088,7 +32088,7 @@ void main() {
           hit(P, "clack", 0.8);
           hit(N + 0.06, "clack", 0.9);
           hit(S, "clack", 0.8);
-          return { room: (t) => t < P ? L2.g : t < N ? pair : t < S ? none : slow, glass: [say("The school's agent: median tokens", { x: 1810, y: 250, size: 42, align: "right", from: P + 0.08, to: N }), say("The whole chat, both sites: no change,\nabout 55,000", { x: 1810, y: 345, size: 42, align: "right", from: P + 1, to: N }), say("in 12 replies", { x: 960, y: 800, size: 54, align: "center", from: N + 0.02, to: S }), say("Not faster: the median answered chat, in its trace", { x: 120, y: 925, size: 46, from: S + 0.1, to: F - 0.1 })], at: (t) => {
+          return { room: (t) => t < P ? L2.g : t < N ? pair : t < S ? none : slow, glass: [say("The school's agent: median tokens", { x: 1810, y: 180, size: 42, align: "right", from: P + 0.08, to: N }), say("The whole chat, both sites: no change,\nabout 55,000", { x: 1810, y: 275, size: 42, align: "right", from: P + 1, to: N }), say("in 12 replies", { x: 960, y: 800, size: 54, align: "center", from: N + 0.02, to: S }), say("Not faster: the median answered chat, in its trace", { x: 120, y: 925, size: 46, from: S + 0.1, to: F - 0.1 })], at: (t) => {
             if (t < P) {
               L2.all.forEach((l, i) => {
                 const q = E.out(ramp(t, 0.5 + i * 0.09, 0.5));

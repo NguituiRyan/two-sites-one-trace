@@ -3,18 +3,19 @@
  "duration": 117.2,
  "fps": 30,
  "parts": 12,
- "only": [
-  10,
-  11
- ],
  "crf": 14,
  "workers": 3,
  "audio": "film/audio/mix.flac",
  "name": "film",
- "note": "Last two parts. Hours before this run: 7.76. At most 55 min each = 1.83 h, so 9.6 at worst with the join (about 8.9 expected: these shots draw in about 6 s a frame, part 9 needed 13).",
+ "note": "The film is whole (run 51142195922). This run draws 76 frames again, because a caption covered the top of 6,465. Hours before it: 8.99; at most 25 min, about 10 expected.",
  "from_runs": [
   51101744921,
   51113340730,
   51127407504
- ]
+ ],
+ "patch": {
+  "run": 51142195922,
+  "from": 2908,
+  "to": 2984
+ }
 }

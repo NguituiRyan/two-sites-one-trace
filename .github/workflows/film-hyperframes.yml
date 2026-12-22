@@ -23,7 +23,7 @@ jobs:
     needs: plan
     name: part-${{ matrix.part.id }}
     runs-on: ubuntu-24.04
-    timeout-minutes: 55
+    timeout-minutes: 25
     strategy:
       fail-fast: false
       max-parallel: 5
@@ -81,14 +81,19 @@ jobs:
         id: have
         env: { GH_TOKEN: "${{ github.token }}" }
         run: |
+          run=$(jq -r '.patch.run // empty' film/hf.render.json)
+          if [ -n "$run" ]; then gh run download "$run" -n film -D before; echo "patch=yes" >> "$GITHUB_OUTPUT"; exit 0; fi
           for id in $(jq -r '(.from_runs // []) | .[]' film/hf.render.json); do gh run download "$id" -p 'hfpart-*' -D "earlier-$id"; done
           find . -path './earlier-*' -name 'part-*.mp4' -exec mv -n {} parts/ \; ; ls -l parts
           if [ "$(ls parts/*.mp4 | wc -l)" = "$(jq -r .parts film/hf.render.json)" ]; then echo "all=yes" >> "$GITHUB_OUTPUT"; else echo "Not all parts are here yet: nothing to join." | tee -a "$GITHUB_STEP_SUMMARY"; fi
       - name: Join
         if: steps.have.outputs.all == 'yes'
         run: bash film/tools/join_hf.sh "$CFG"
+      - name: Swap the redrawn frames in
+        if: steps.have.outputs.patch == 'yes'
+        run: bash film/tools/patch_hf.sh "$CFG"
       - uses: actions/upload-artifact@v4
-        if: steps.have.outputs.all == 'yes'
+        if: steps.have.outputs.all == 'yes' || steps.have.outputs.patch == 'yes'
         with:
           name: film
           path: out/*

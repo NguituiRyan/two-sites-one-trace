@@ -14,6 +14,8 @@ if kind == "hf":
     only = set(cfg.get("only", []))              # e.g. [3, 4] re-renders two parts for a look; the join still runs on what exists
     parts = [{"i": k, "id": f"{k:02d}", "start": round(a, 5), "end": round(b, 5)} for k, (a, b) in enumerate(zip(cuts, cuts[1:]))
              if not only or k in only]
+    if cfg.get("patch"):                         # only these frames of a finished film are drawn again (`to` is the first one kept)
+        q = cfg["patch"]; parts = [{"i": 0, "id": "patch", "start": round(q["from"] / cfg["fps"], 5), "end": round(q["to"] / cfg["fps"], 5)}]
     print("parts=" + json.dumps(parts)); print("cfg=" + json.dumps(cfg))
 else:
     base = {"blender": "5.0.1", "sha256": "8019580ee1b7262e505f4196a00237ccf743c88d205b38d34201510676e60b09", "engine": "CYCLES", "samples": 48, "scale": 100, "fps": 30, "jobs": 5, "format": "PNG",
