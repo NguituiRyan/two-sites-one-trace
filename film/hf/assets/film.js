@@ -31828,7 +31828,7 @@ void main() {
       zero = cut("0 account numbers", 1.7, 0.7, INK.karo);
       none = room(page({}), at(zero, -zero.userData.wide / 2, 0, 0));
       slow = room(page({ margin: 0 }));
-      [[27.6, 0, "before"], [33, 5.4, "after"]].forEach(([s, z, word]) => {
+      [[25.5, 0, "before"], [30.5, 5.4, "after"]].forEach(([s, z, word]) => {
         const b = box(s, 1.9, 1.9, INK.karo, 0.14);
         b.position.set(s / 2, 0.95, z);
         const p = print(word, 1.05, "#fff6e6");
@@ -32044,7 +32044,7 @@ void main() {
           return { room: (t) => t < 4.65 ? long : t < 7.77 ? gate : desk, glass: [mark(under(0, 1e3, 0, 5), (t) => {
             const [x, y, s] = cardPlace(b(t), pocket2.position, 4.4, 6.16, 35, 413, 400, 560);
             return [x, y, s * 160 / 1e3];
-          }, { at: 5, to: 6.1, long: 0.5, width: 12 }), say("Fix 1: no click to wait for", TAG(0.95, 4.62, true)), say("Same slow page. No window to open.", { x: 1830, y: 192, size: 42, align: "right", from: 2.6, to: 4.62 }), say("Fix 2: a limit that holds", TAG(4.68, 7.74, true)), say("The card now says:\nup to 15,000 tokens.\nMost used: 9,601.", { x: 90, y: 290, size: 42, from: 6.2, to: 7.74 }), say("Fix 3: one question only", TAG(7.85, 11.8, true))], at: (t) => {
+          }, { at: 5, to: 6.1, long: 0.5, width: 12 }), say("Fix 1: no click to wait for", TAG(0.95, 4.62, true)), say("Same slow page. No window to open.", { x: 1830, y: 192, size: 42, align: "right", from: 2.6, to: 4.62 }), say("Fix 2: a limit that holds", TAG(4.68, 7.74, true)), say("The card now says:\nup to 15,000 tokens.\nMost used: 9,601.", { x: 90, y: 290, size: 42, from: 6.2, to: 7.74 }), say("Fix 3: told to ask one thing", TAG(7.85, 11.8, true))], at: (t) => {
             if (t < 4.65) {
               const u = E.in(ramp(t, 1.45, 1.3)) * 170;
               hang[WAIT].position.y = BIG.thick / 2 + u;
@@ -32088,7 +32088,7 @@ void main() {
           hit(P, "clack", 0.8);
           hit(N + 0.06, "clack", 0.9);
           hit(S, "clack", 0.8);
-          return { room: (t) => t < P ? L2.g : t < N ? pair : t < S ? none : slow, glass: [say("The school's agent: median tokens", { x: 1810, y: 250, size: 42, align: "right", from: P + 0.08, to: N }), say("The whole chat, both sites: no change,\nabout 55,000", { x: 1810, y: 345, size: 42, align: "right", from: P + 1, to: N }), say("in 12 replies", { x: 960, y: 800, size: 54, align: "center", from: N + 0.02, to: S }), say("Not faster: median time to an answer, normal chats", { x: 120, y: 925, size: 46, from: S + 0.1, to: F - 0.1 })], at: (t) => {
+          return { room: (t) => t < P ? L2.g : t < N ? pair : t < S ? none : slow, glass: [say("The school's agent: median tokens", { x: 1810, y: 250, size: 42, align: "right", from: P + 0.08, to: N }), say("The whole chat, both sites: no change,\nabout 55,000", { x: 1810, y: 345, size: 42, align: "right", from: P + 1, to: N }), say("in 12 replies", { x: 960, y: 800, size: 54, align: "center", from: N + 0.02, to: S }), say("Not faster: the median answered chat, in its trace", { x: 120, y: 925, size: 46, from: S + 0.1, to: F - 0.1 })], at: (t) => {
             if (t < P) {
               L2.all.forEach((l, i) => {
                 const q = E.out(ramp(t, 0.5 + i * 0.09, 0.5));

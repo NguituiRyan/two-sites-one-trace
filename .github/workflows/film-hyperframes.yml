@@ -76,6 +76,12 @@ jobs:
       - run: sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
       - uses: actions/download-artifact@v4
         with: { pattern: hfpart-*, path: parts, merge-multiple: true }
+      - name: Parts from an earlier run of this film
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          for id in $(jq -r '(.from_runs // []) | .[]' film/hf.render.json); do gh run download "$id" -p 'hfpart-*' -D "earlier-$id"; done
+          find . -path './earlier-*' -name 'part-*.mp4' -exec mv -n {} parts/ \; ; ls -l parts
+          test "$(ls parts/*.mp4 | wc -l)" = "$(jq -r .parts film/hf.render.json)"
       - name: Join
         run: bash film/tools/join_hf.sh "$CFG"
       - uses: actions/upload-artifact@v4
