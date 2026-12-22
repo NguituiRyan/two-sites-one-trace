@@ -57,7 +57,7 @@ These changes came after the last scores, so no critic has scored the finished f
 
 ## The finished film, 22 December 2026
 
-117.2 seconds, 3,516 frames, 1080p at 30 frames a second, -16.0 LUFS. Drawn in 12 parts on GitHub's free runners, from the `film` branch. It took 9.45 runner-hours, tests and stills included.
+117.2 seconds, 3,516 frames, 1080p at 30 frames a second, -16.0 LUFS. Drawn in 12 parts on GitHub's free runners, from the `film` branch. It took 9.55 runner-hours, tests, stills and the small upload copy included.
 
 Claude Code looked at about one frame a second of the whole film, and changed two things:
 
@@ -66,4 +66,4 @@ Claude Code looked at about one frame a second of the whole film, and changed tw
 | A caption covered the top of "6,465" | The two captions are higher. Those 76 frames were drawn again. The other 3,440 match the first version (lowest SSIM 0.996, compared at 640 pixels wide) |
 | The thumbnail said the same thing twice | One line is gone |
 
-Claude Code can't hear, so the sound is measured, not listened to.
+Claude Code can't hear, so it only measured the sound. Ryan listened to the film and approved it.
