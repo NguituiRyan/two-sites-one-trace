@@ -21,7 +21,8 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 | `scripts/compare.mjs` | Prints the before-and-after table below |
 | `scripts/send.mjs` | Sends recorded envelopes on to a Sentry project |
 | `scripts/arrived.mjs` | Asks Sentry whether every span got there, and prints the trace links |
-| `video/` | The film: its script, the page it is drawn from, and the renderer. `data.mjs` takes the chart shapes from the recorded spans |
+| `film/` | The new film, in 3D: every block stands for a recorded span. `film/README.md` says how to make it again |
+| `video/` | The first film: its script, the page it is drawn from, and the renderer. `data.mjs` takes the chart shapes from the recorded spans |
 | `runs/` | Each measured run: its results, and every envelope it sent |
 
 ## How one trace crosses two sites
