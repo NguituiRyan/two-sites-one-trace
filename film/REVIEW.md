@@ -17,7 +17,7 @@ The critic is a separate AI agent that had not worked on the film. It saw 44 sti
 | Missing and after: small bars on a lot of empty paper | The camera is closer |
 | "No chat above them" does not match the page, which has rows named "chat" | "Six finished steps. The chat itself never arrived." |
 | Hang: the caption says 12 seconds and the voice says ten | "The page is delayed by 12 s. The app gave up at 10." |
-| Hang: Sentry's "1.43m" reads as 1 minute 43 | "1.43 min = 85.6 s". The scene is half a second longer, so there is time to read it |
+| Hang: Sentry's "1.43m" reads as 1 minute 43 | "1.43 min: about 85 s". The scene is half a second longer, so there is time to read it |
 | Fixes: the slow page looks like a step backwards | "The page still takes 18.9 s. Nobody has to click." |
 | Fixes: "the most any chat needed: 9,601" contradicts the 12,686 shown earlier | It now starts with "After the fix" |
 | After: the two stacks have no names | They stand on "before" and "after" |
