@@ -27,7 +27,7 @@ export function spansOf(name) {
       } else if (type === "span") {
         for (const s of body.items || [body]) {
           const data = Object.fromEntries(Object.entries(s.attributes || {}).map(([k, v]) => [k, v?.value ?? v]));
-          spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: data["sentry.op"], name: s.name, seconds: s.end_timestamp - s.start_timestamp, origin, data, status: s.status });
+          spans.push({ trace: s.trace_id, id: s.span_id, parent: s.parent_span_id, op: data["sentry.op"], name: s.name, seconds: s.end_timestamp - s.start_timestamp, start: s.start_timestamp, origin, data, status: s.status });
         }
       }
     }

@@ -18,6 +18,7 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 | `sites/` | Copies of Karo Desk and Tausi Ridge, with the tracing in them |
 | `scripts/compare.mjs` | Prints the before-and-after table below |
 | `scripts/send.mjs` | Sends recorded envelopes on to a Sentry project |
+| `video/` | The film: its script, the page it is drawn from, and the renderer. `data.mjs` takes the chart shapes from the recorded spans |
 | `runs/` | Each measured run: its results, and every envelope it sent |
 
 ## How one trace crosses two sites

@@ -6,3 +6,4 @@ runs/raw/
 video/out/
 runs/smoke.json
 runs/*.log
+video/voice/

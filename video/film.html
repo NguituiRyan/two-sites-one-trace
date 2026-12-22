@@ -1,0 +1,102 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>One trace, two websites</title>
+<style>
+:root{--ink:#1c2350;--navy:#2b388f;--red:#c8324a;--green:#0f6b45;--gold:#c98a12;--paper:#fbfcff;--line:#dfe6f6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:34px/1.4 "Segoe UI",sans-serif}
+#film{position:relative;width:1920px;height:1080px;overflow:hidden;background:repeating-linear-gradient(var(--paper) 0 53px,var(--line) 53px 54px)}
+#film:before{content:"";position:absolute;left:118px;top:0;bottom:0;width:3px;background:#f0a9b4}
+section{position:absolute;inset:0;padding:84px 100px 70px 168px}
+h1{font:700 78px/1.1 Georgia,serif;margin:0 0 26px;color:var(--navy);max-width:1500px;text-wrap:balance}
+p{margin:0 0 18px}.big{font-size:44px;line-height:1.35}
+.shot{position:absolute;border-radius:14px;box-shadow:0 18px 50px #1c235033;border:2px solid #cfd8ee;background:#fff}
+.k{font:600 25px "Segoe UI",sans-serif}.k i{display:inline-block;width:22px;height:22px;border-radius:5px;margin:0 10px -3px 34px}
+.k i:first-child{margin-left:0}
+.wf{position:relative;font:24px/1 "Segoe UI",sans-serif;background:#ffffffd9;border:2px solid #cfd8ee;border-radius:10px;padding:16px 22px}
+.row{display:grid;grid-template-columns:560px 1fr 120px;align-items:center;height:var(--h)}
+.row span{line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.row b{font-weight:600;text-align:right;font-variant-numeric:tabular-nums}
+.lane{position:relative;height:62%}.bar{position:absolute;top:0;bottom:0;border-radius:4px;min-width:3px}
+.tiles{display:grid;grid-template-columns:repeat(6,1fr);gap:26px;width:1500px;margin-top:20px}
+.tile{height:190px;border-radius:14px;border:4px solid var(--green);background:#e6f5ed;display:grid;place-items:center;font:700 34px "Segoe UI";color:var(--green)}
+.tile.hung{border:4px dashed var(--red);background:none;color:var(--red)}
+.meter{height:110px;border-radius:10px;margin:8px 0 34px}
+.paper{background:#fff;border:2px solid #cfd8ee;border-radius:14px;padding:34px 44px;font-size:37px;line-height:1.5;width:1500px}
+mark{background:#ffe08a;padding:2px 12px;border-radius:8px;font-weight:700}
+ol{list-style:none;margin:16px 0 0;padding:0;width:930px}li{display:grid;grid-template-columns:78px 1fr;gap:20px;margin:0 0 44px;font-size:41px;line-height:1.35}
+li b{font:700 62px/1 Georgia,serif;color:var(--red)}
+table{border-collapse:collapse;background:#fff;font-size:41px;width:1560px;box-shadow:0 10px 30px #1c23501c}td,th{padding:21px 30px;text-align:left;border-bottom:2px solid var(--line)}th{color:#5a6390;font-weight:600;font-size:32px}td:nth-child(2){color:var(--red)}td:nth-child(3){color:var(--green);font-weight:700}
+.note{position:absolute;left:168px;bottom:46px;font-size:25px;color:#5a6390}
+</style><div id="film"></div>
+<script>
+const COLOUR = { "karo-desk": "#2b388f", "tausi-ridge": "#c98a12", visitor: "#c8324a" };
+const el = (html) => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstChild; };
+const clamp = (x) => Math.max(0, Math.min(1, x)), ease = (x) => 1 - (1 - clamp(x)) ** 3;
+const key = `<p class="k"><i style="background:${COLOUR["karo-desk"]}"></i>Karo Desk<i style="background:${COLOUR["tausi-ridge"]}"></i>The school's website<i style="background:${COLOUR.visitor}"></i>Waiting for the parent</p>`;
+
+function waterfall(trace, { height = 34, keep = () => true } = {}) {
+  const box = el(`<div class="wf" style="--h:${height}px"></div>`), rows = trace.rows.filter(keep);
+  for (const r of rows) {
+    r.row = el(`<div class="row"><span style="padding-left:${r.depth * 22}px">${r.label}</span><div class="lane"><div class="bar" style="background:${COLOUR[r.site]};left:${(r.from / trace.total) * 100}%"></div></div><b></b></div>`);
+    box.append(r.row);
+  }
+  box.at = (t) => { for (const r of rows) {
+    const done = Math.min(r.seconds, Math.max(0, t - r.from));
+    r.row.style.opacity = t >= r.from ? 1 : 0;
+    r.row.querySelector(".bar").style.width = `${(done / trace.total) * 100}%`;
+    r.row.querySelector("b").textContent = `${done.toFixed(done < 10 ? 2 : 1)} s`;
+  } };
+  return box;
+}
+
+const appear = (node, from, t) => { const e = ease((t - from) / 0.5); node.style.opacity = e; node.style.translate = `0 ${(1 - e) * 24}px`; };
+const shot = (name, style) => { const i = el(`<img class="shot" src="${name}" style="${style}">`); i.onerror = () => { i.missing = true; i.style.display = "none"; }; return i; };
+
+function build(data) {
+  const film = document.getElementById("film"), scenes = {};
+  const scene = (name, html, setup) => { const s = el(`<section>${html}</section>`); film.append(s); scenes[name] = { s, at: setup(s) }; };
+
+  scene("letter", `<h1 style="max-width:930px">Is this school letter real?</h1><p class="big" style="width:900px">Karo Desk checks the fees.<br>Then its agent can ask the school's own agent, if the parent clicks <b>Allow</b>.</p>`, (s) => {
+    const card = shot("../shots/card-before.png", "right:90px;top:80px;height:890px"), [h, p] = s.children; s.append(card);
+    s.append(el(`<p class="note" style="width:900px">The school, the family and the letter are made up. The chat is a real run on Claude Haiku 5.5.</p>`));
+    return (t) => { appear(h, 0, t); appear(p, 2.4, t); appear(card, 1, t); };
+  });
+  scene("trace", `<h1>Two websites, two agents, one trace</h1>${key}<p class="note" style="bottom:14px">Drawn from the spans of one recorded chat.</p>`, (s) => {
+    const w = waterfall(data.whole, { height: 29, keep: (r) => r.depth < 7 }), pic = shot("../shots/sentry-trace.png", "left:168px;top:200px;width:1640px"); s.append(w, pic);
+    return (t, d) => { w.at(((t - 0.3) / (pic.missing ? d - 1.5 : d * 0.45)) * data.whole.total); if (!pic.missing) appear(pic, d * 0.52, t); };
+  });
+  scene("missing", `<h1>12 messages. 9 answers. And 3 chats that were not there.</h1><div class="tiles"></div><p class="big" style="margin-top:46px">A span is sent when it <b>ends</b>. A chat that hangs never ends.</p>`, (s) => {
+    const box = s.children[1], tiles = [...Array(12)].map((_, i) => { const hung = [1, 6, 10].includes(i); const n = el(`<div class="tile${hung ? " hung" : ""}">${hung ? "no answer" : "answered"}</div>`); box.append(n); return n; });
+    return (t, d) => { appear(s.children[0], 0, t); tiles.forEach((n, i) => appear(n, 0.6 + i * 0.22, t)); appear(s.children[2], d - 4.6, t); };
+  });
+  scene("hang", `<h1>What it was waiting for</h1>${key}<p class="note">Drawn from the spans of the test with a slow page.</p>`, (s) => {
+    const w = waterfall(data.hang, { height: 45 }), card = shot("../shots/second-card-crop.png", "right:110px;top:60px;height:960px"), pic = shot("../shots/sentry-hang.png", "left:168px;top:200px;width:1640px"); s.append(w, pic, card);
+    return (t, d) => { w.at(t < d * 0.42 ? 0.1 + (t / (d * 0.42)) * 14.4 : 14.4 + ease((t - d * 0.42) / 4) * 85.7); if (!pic.missing) appear(pic, d * 0.62, t); appear(card, d - 4.2, t); };
+  });
+  scene("promise", `<h1>The card said 252 tokens</h1><p class="big">Promised to the parent: <b>252</b></p><div class="meter" style="background:var(--green)"></div><p class="big">Spent by the school's agent: <b id="spent"></b></p><div class="meter" style="background:var(--red)"></div><p class="note">One of the 9 handoffs, drawn to scale. All 9 went over by 45 to 65 times.</p>`, (s) => {
+    const [h, , a, p, b] = s.children;
+    return (t) => { appear(h, 0, t); a.style.width = `${(ease((t - 0.8) / 1) * 252 / 12686) * 1600}px`; const e = ease((t - 3) / 3.2); p.style.opacity = t > 2.8 ? 1 : 0; b.style.width = `${e * 1600}px`; s.querySelector("#spent").textContent = Math.round(e * 12686).toLocaleString("en"); };
+  });
+  scene("mask", `<h1>My privacy mask, in the wrong place</h1><p class="big">The school's agent, in the trace:</p><div class="paper">“<b>Official payment account:</b> Tausi Ridge Senior School Boarding Account, Mfano Bank (fictional), Ridge Road branch, account number <mark>[account]</mark>.”</div><p class="big" style="margin-top:44px;width:1500px">Its own rule: “Never repeat the codes, a name or an account number.”</p>`, (s) => {
+    const m = s.querySelector("mark");
+    return (t) => { [0, 0.6, 0.9, 4].forEach((at, i) => appear(s.children[i], at, t)); m.style.scale = 1; m.style.background = t > 2.2 ? "#ffe08a" : "transparent"; };
+  });
+  scene("fixes", `<h1>Three fixes</h1><ol><li><b>1</b><span>Reading a list never asks the parent for anything.</span></li><li><b>2</b><span>The card states a limit, and the runtime keeps it.</span></li><li><b>3</b><span>The school gets one question: is this letter real?</span></li></ol>`, (s) => {
+    const card = shot("../shots/card-after.png", "right:90px;top:80px;height:890px"); s.append(card);
+    return (t, d) => { appear(s.children[0], 0, t); [1.2, d * 0.38, d * 0.68].forEach((at, i) => appear(s.querySelectorAll("li")[i], at, t)); appear(card, d * 0.38, t); };
+  });
+  scene("after", `<h1>The same 12 messages, before and after</h1><table><tr><th></th><th>Before</th><th>After</th></tr><tr><td>Messages answered</td><td>9 of 12</td><td>12 of 12</td></tr><tr><td>Median tokens the school's agent spent</td><td>12,725</td><td>6,465</td></tr><tr><td>Handoffs with an account number in the text</td><td>8 of 9</td><td>0 of 12</td></tr><tr><td>Median time to an answer (answered chats only)</td><td style="color:inherit">27.6 s</td><td style="color:inherit;font-weight:400">33.0 s</td></tr></table><p class="note">A script plays the parent. All the old chats ran first. The new release ran with a limit of 30,000 tokens, lowered to 15,000 afterwards.</p>`, (s) => {
+    const rows = [...s.querySelectorAll("tr")];
+    return (t, d) => { appear(s.children[0], 0, t); rows.forEach((r, i) => { r.style.opacity = ease((t - (i ? 0.4 + (i - 1) * (d - 3) / 3.4 : 0)) / 0.5); }); };
+  });
+  scene("end", `<h1 style="font-size:64px;margin-bottom:14px;max-width:none;white-space:nowrap">The same slow page, answered in 30 seconds</h1>${key}`, (s) => {
+    const w = waterfall(data.fixed, { height: 30 }); s.append(w);
+    s.append(el(`<p class="note" style="bottom:26px">github.com/NguituiRyan/two-sites-one-trace &nbsp;·&nbsp; Traced with Sentry Agent Tracing &nbsp;·&nbsp; Voice: Kokoro, a synthetic voice</p>`));
+    return (t, d) => w.at((t / (d * 0.55)) * data.fixed.total);
+  });
+  return scenes;
+}
+
+/** Draw the film at `t` seconds. `plan` is [name, start, length] for each scene. */
+let scenes, plan;
+window.ready = (async (data) => { scenes = build(data); await Promise.all([...document.images].map((i) => i.decode().catch(() => { i.missing = true; i.style.display = "none"; }))); });
+window.setPlan = (p) => { plan = p; };
+window.seek = (t) => { for (const [name, start, length] of plan) { const { s, at } = scenes[name], here = t >= start && t < start + length; s.style.visibility = here ? "visible" : "hidden"; if (here) { s.style.opacity = Math.min(1, (t - start) / 0.25); at(t - start, length); } } };
+</script></html>

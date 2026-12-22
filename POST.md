@@ -116,6 +116,8 @@ But in 8 of the 9 handoffs, the school's reply contained `[account]`. That label
 
 One sentence in **Karo Desk's** instructions was to blame. It told the agent to ask the school for "the school's official fee structure and payment account", which the private route delivers anyway. So the school's agent went to its clerk, in all nine handoffs, to fetch something it was not allowed to say. Then it said it. The clerk alone was 41% of what the school spent.
 
+It also copied out the whole fee table, which travels privately too. In one trace it typed KES 12,345 for a line that is really KES 30,385, and corrected itself a paragraph later.
+
 **The fix:** one sentence on each site. Karo Desk asks only whether the letter is genuine, and the school's agent answers that without the clerk.
 
 ### Before and after
