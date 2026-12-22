@@ -31590,7 +31590,7 @@ void main() {
     engine.frame((u) => f.at(clamp2(u - f.start, 0, f.length)), t, samples2, 0.36);
     return f.name;
   }
-  var TAG, V2, HITS, scene, hit, engine, at, room, MORNING, NOON, EVENING, blend, BIG, WAIT, zw, hang, long, floor, span, parent, n85, card2, SAME, letterSheet, WEB, karo, tausi, wayA, wayB, agentK, agentS, mother, slip, pocket, desk, ask, ONE, whole, ticks, trace, TRACE_AT, steps, DEEP, L1, L2, CORNER, nine, twelve, LOST, DISC, money, promised, spent, n252, n12k, pocket3, pair, gate, used, bar, n15, n96, pocket2, reply, said, tape, asked, zero, none, slow, TALL, two, rows2, n30, n100, LINES, last, follow, cardPlace, SCENES, film, rooms, LENGTH, ready;
+  var TAG, V2, HITS, scene, hit, engine, at, room, MORNING, NOON, EVENING, blend, BIG, WAIT, zw, hang, long, floor, at20, span, parent, n85, card2, SAME, letterSheet, WEB, karo, tausi, wayA, wayB, agentK, agentS, mother, slip, pocket, desk, ask, ONE, whole, ticks, trace, TRACE_AT, steps, DEEP, L1, L2, CORNER, nine, twelve, LOST, DISC, money, promised, spent, n252, n12k, pocket3, pair, gate, used, bar, n15, n96, pocket2, reply, said, tape, asked, zero, none, slow, TALL, two, rows2, n30, n100, LINES, last, follow, cardPlace, SCENES, film, rooms, LENGTH, ready;
   var init_world = __esm({
     "film/src/world.js"() {
       init_three_module();
@@ -31637,6 +31637,7 @@ void main() {
         floor.add(p);
       }
       long.add(floor);
+      at20 = floor.children[1];
       span = new Group();
       {
         const z = zw + 1.95;
@@ -31648,7 +31649,7 @@ void main() {
         const p = print("from 14.4 s", 1.5, INK.wait);
         p.rotation.x = -Math.PI / 2;
         p.position.set(14.6, 0.01, zw + 3.4);
-        floor.add(p);
+        span.add(p);
         long.add(span);
       }
       parent = at(piece(INK.wait, 4.6), 103.4, 0, zw);
@@ -31878,6 +31879,7 @@ void main() {
             shrink(0);
             hang[WAIT].position.y = BIG.thick / 2;
             span.visible = true;
+            at20.visible = false;
             floor.visible = t > 6;
             n85.position.set(ride(t), BIG.thick + 0.06, zw);
             n85.visible = parent.visible = true;
@@ -31934,7 +31936,7 @@ void main() {
           for (let i = 0; i < 12; i++) hit(0.5 + i * 0.13, "tick", 0.5);
           hit(3.05, "clack", 0.9);
           hit(7.1, "clack", 1);
-          return { room: L1.g, glass: [real("assets/shots/sentry-missing.png", w, h, { k, x, y, from: 7.1, to: 11.42, enter: "cut", zoom: { at: 8.25, long: 1, by: 1.7, on: [440, 330], to: [960, 470] }, marks: [{ d: ring(1352, 73, 48, 21, 4), at: 7.4, width: 4 }, { d: under(66, 330, 283, 5), at: 9.1, long: 0.5, width: 3 }] }), say("3 chats never reached the list", { x: 120, y: 925, size: 50, from: 4.9, to: 6.5 }), say("Six finished steps. The chat itself never arrived.", { x: 120, y: 905, size: 50, from: 8.6, to: 11.3 }), ...L1.all.filter((l) => !l.roof).map((l, i) => mark(ring(0, 0, 100, 44, 20 + i), (t) => {
+          return { room: L1.g, glass: [real("assets/shots/sentry-missing.png", w, h, { k, x, y, from: 7.1, to: 11.42, enter: "cut", zoom: { at: 8.25, long: 1, by: 1.7, on: [440, 330], to: [960, 470] }, marks: [{ d: ring(1352, 73, 48, 21, 4), at: 7.4, width: 4 }, { d: under(66, 330, 283, 5), at: 9.1, long: 0.5, width: 3 }] }), say("3 chats never reached the list", { x: 1800, y: 925, size: 50, align: "right", from: 4.9, to: 6.5 }), say("Six finished steps. The chat itself never arrived.", { x: 120, y: 905, size: 50, from: 8.6, to: 11.3 }), ...L1.all.filter((l) => !l.roof).map((l, i) => mark(ring(0, 0, 100, 44, 20 + i), (t) => {
             const u = l.row.at(-1).userData, [x0, y0] = project(cam(t), [0, 0.5, l.z]), [x1, y1] = project(cam(t), [u.from + u.w, 0.5, l.z]);
             return [(x0 + x1) / 2, (y0 + y1) / 2, Math.hypot(x1 - x0, y1 - y0) / 150];
           }, { at: V2(3.9) + i * 0.22, to: 6.05, long: 0.35, width: 6 }))], at: (t) => {
@@ -31983,6 +31985,7 @@ void main() {
             hang[WAIT].position.y = BIG.thick / 2;
             n85.visible = parent.visible = false;
             card2.visible = span.visible = floor.visible = true;
+            at20.visible = false;
             return { ...blend(MORNING, EVENING, E.io(ramp(t, 5, 9)) * 0.75 + 0.25), ...follow(cam(t)), fog: [60, 240] };
           } };
         },
@@ -32011,7 +32014,7 @@ void main() {
           } };
         },
         mask() {
-          const cam = path([[0, { at: [-9.5, 0, -2.2], px: 104, az: -20, el: 40, fov: 30, f: 0.45 }], [4.75, { at: [-5.6, 0, 1.4], px: 107, az: -7, el: 47, fov: 30, f: 0.25 }]]), cam2 = path([[8.75, { at: [0, 0, 60], px: 66, az: 0, el: 74, fov: 26, f: 0.05 }], [12, { at: [0, 0, 60], px: 68, az: 0, el: 77, fov: 26 }]]);
+          const cam = path([[0, { at: [-9.5, 0, -2.2], px: 104, az: -20, el: 40, fov: 30, f: 0.45 }], [4.75, { at: [-4.7, 0, 1.4], px: 107, az: -7, el: 47, fov: 30, f: 0.25 }]]), cam2 = path([[8.75, { at: [0, 0, 60], px: 66, az: 0, el: 74, fov: 26, f: 0.05 }], [12, { at: [0, 0, 60], px: 68, az: 0, el: 77, fov: 26 }]]);
           const k = 1.31, x = (1920 - 1461 * k) / 2, y = (1080 - 726 * k) / 2;
           hit(2.25, "clack", 1);
           hit(4.75, "clack", 0.8);
@@ -32032,7 +32035,7 @@ void main() {
           } };
         },
         fixes() {
-          const a = path([[0, { at: [50, 2, 30], px: 18, az: -30, el: 26, fov: 32, f: 0 }], [2.2, { at: [48, 2, 30], px: 18.5, az: -28, el: 28, fov: 32 }], [4, { at: [20, 1, 26.5], px: 47, az: -22, el: 37, fov: 32 }], [4.65, { at: [20, 1, 26.5], px: 47.5, az: -21.5, el: 37, fov: 32 }]]), b = path([[4.65, { at: [-2.6, 4.2, 6.5], px: 124, az: 0, el: 0, fov: 32, f: 0.3 }], [6, { at: [-2.6, 4.2, 6.5], px: 126, az: 0, el: 0, fov: 32, f: 0.3 }], [7.3, { at: [0.9, 7.75, 0], px: 52, az: -8, el: 5, fov: 32, f: 0.12 }], [7.8, { at: [0.9, 7.75, 0], px: 52, az: -8, el: 5, fov: 32, f: 0.12 }]]), c = path([[7.77, { at: [49, 4.2, 2.4], px: 46, az: -9, el: 14, fov: 32, f: 0.06 }], [9.9, { at: [59, 1.6, 4.6], px: 130, az: 3, el: 23, fov: 32, f: 0.1 }], [12, { at: [59, 1.6, 4.6], px: 133, az: 6, el: 22, fov: 32 }]]);
+          const a = path([[0, { at: [50, 2, 30], px: 18, az: -30, el: 26, fov: 32, f: 0 }], [2.2, { at: [48, 2, 30], px: 18.5, az: -28, el: 28, fov: 32 }], [4, { at: [20, 1, 26.5], px: 47, az: -22, el: 37, fov: 32 }], [4.65, { at: [20, 1, 26.5], px: 47.5, az: -21.5, el: 37, fov: 32 }]]), b = path([[4.65, { at: [-2.6, 4.2, 6.5], px: 124, az: 0, el: 0, fov: 32, f: 0.3 }], [6, { at: [-2.6, 4.2, 6.5], px: 126, az: 0, el: 0, fov: 32, f: 0.3 }], [7.3, { at: [0.9, 7.95, 0], px: 50, az: -8, el: 5, fov: 32, f: 0.12 }], [7.8, { at: [0.9, 7.95, 0], px: 50, az: -8, el: 5, fov: 32, f: 0.12 }]]), c = path([[7.77, { at: [49, 4.2, 2.4], px: 46, az: -9, el: 14, fov: 32, f: 0.06 }], [9.9, { at: [59, 1.6, 4.6], px: 130, az: 3, el: 23, fov: 32, f: 0.1 }], [12, { at: [59, 1.6, 4.6], px: 133, az: 6, el: 22, fov: 32 }]]);
           hit(1.45, "air", 0.6);
           hit(4.65, "clack", 0.8);
           hit(7, "clack", 0.9);
@@ -32049,6 +32052,7 @@ void main() {
               n85.visible = u < 168;
               hang[WAIT].visible = u < 168;
               span.visible = t < 1.6;
+              at20.visible = !span.visible;
               floor.visible = true;
               parent.visible = false;
               card2.visible = false;

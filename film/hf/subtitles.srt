@@ -1,0 +1,182 @@
+1
+00:00:00,350 --> 00:00:02,740
+This is eighty-five seconds of waiting,
+
+2
+00:00:02,780 --> 00:00:04,870
+for a click that nobody needed.
+
+3
+00:00:04,910 --> 00:00:08,600
+I only found it because two websites
+shared one Sentry trace.
+
+4
+00:00:09,250 --> 00:00:11,090
+It starts with a school letter.
+
+5
+00:00:11,130 --> 00:00:13,650
+A parent in Kenya asks Karo Desk: is it real?
+
+6
+00:00:13,690 --> 00:00:15,960
+And if they click Allow,
+
+7
+00:00:16,000 --> 00:00:18,370
+its agent asks the school's own agent,
+
+8
+00:00:18,410 --> 00:00:20,103
+from the school's own website.
+
+9
+00:00:20,850 --> 00:00:26,120
+Two websites, two agents, one browser tab,
+and the parent's own AI key.
+
+10
+00:00:26,160 --> 00:00:28,012
+I put all of it into one trace.
+
+11
+00:00:29,850 --> 00:00:32,310
+Then I sent twelve real messages.
+
+12
+00:00:32,350 --> 00:00:33,690
+Nine were answered.
+
+13
+00:00:33,730 --> 00:00:34,700
+Three hung.
+
+14
+00:00:34,740 --> 00:00:37,520
+And those three were missing
+from my list of finished chats,
+
+15
+00:00:37,560 --> 00:00:39,935
+because a span is only sent when it ends.
+
+16
+00:00:41,250 --> 00:00:44,450
+So I made the tracing close any chat
+that never answers,
+
+17
+00:00:44,490 --> 00:00:47,500
+and slowed the school's page down on purpose.
+
+18
+00:00:47,540 --> 00:00:49,810
+Now the trace told me everything.
+
+19
+00:00:49,850 --> 00:00:52,800
+Ten seconds, waiting for a hidden page.
+
+20
+00:00:52,840 --> 00:00:57,884
+Then eighty-five seconds, waiting for the parent
+to open a window that nobody needed.
+
+21
+00:01:00,450 --> 00:01:01,430
+Second bug.
+
+22
+00:01:01,470 --> 00:01:04,750
+The card promised about
+two hundred and fifty tokens.
+
+23
+00:01:04,790 --> 00:01:07,510
+The school's agent spent
+more than twelve thousand.
+
+24
+00:01:07,550 --> 00:01:08,785
+On the parent's key.
+
+25
+00:01:10,150 --> 00:01:11,020
+Third bug.
+
+26
+00:01:11,060 --> 00:01:14,500
+My own privacy mask turned up
+in the school's reply.
+
+27
+00:01:14,540 --> 00:01:18,600
+So a model had written out an account number,
+against its own rules.
+
+28
+00:01:18,640 --> 00:01:21,536
+One sentence in my instructions had asked for it.
+
+29
+00:01:22,150 --> 00:01:23,170
+The fixes.
+
+30
+00:01:23,210 --> 00:01:26,510
+Reading the school's list of tools
+never needs a click.
+
+31
+00:01:26,550 --> 00:01:29,590
+The card states a limit,
+and the runtime keeps it.
+
+32
+00:01:29,630 --> 00:01:31,910
+And the school gets one question only:
+
+33
+00:01:31,950 --> 00:01:33,472
+is this letter real?
+
+34
+00:01:34,050 --> 00:01:35,680
+Twelve messages again.
+
+35
+00:01:35,720 --> 00:01:37,060
+Twelve answers.
+
+36
+00:01:37,100 --> 00:01:39,510
+The school's agent spends half the tokens.
+
+37
+00:01:39,550 --> 00:01:40,930
+No account numbers.
+
+38
+00:01:40,970 --> 00:01:43,473
+It is not faster, and the post says so.
+
+39
+00:01:44,250 --> 00:01:46,480
+With the same slow page as before,
+
+40
+00:01:46,520 --> 00:01:49,480
+the parent now gets an answer in thirty seconds.
+
+41
+00:01:49,520 --> 00:01:50,450
+One trace,
+
+42
+00:01:50,490 --> 00:01:51,420
+two websites,
+
+43
+00:01:51,460 --> 00:01:53,759
+and three bugs I could not see without it.
