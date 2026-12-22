@@ -1,0 +1,40 @@
+# Records changed lines of the narration and mixes the sound of this repo's own demo film.
+# Start it by changing film/sound.json: {"voice": ["line", ...], "mix": true}
+name: film-sound
+on:
+  push:
+    branches: [film]
+    paths: [film/sound.json]
+permissions:
+  contents: read
+concurrency:
+  group: film-sound
+  cancel-in-progress: false
+jobs:
+  sound:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - id: ask
+        run: |
+          echo "voice=$(jq -r '(.voice // []) | join(" ")' film/sound.json)" >> "$GITHUB_OUTPUT"
+          echo "mix=$(jq -r '.mix // false' film/sound.json)" >> "$GITHUB_OUTPUT"
+          sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg >/dev/null
+          pip install -q numpy scipy soundfile; mkdir -p film/hf/out
+      - if: steps.ask.outputs.voice != ''
+        env: { VOICE: "${{ steps.ask.outputs.voice }}" }
+        run: |
+          pip install -q kokoro-onnx
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do curl -sSfL -o "$RUNNER_TEMP/$f" "https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f"; done
+          KOKORO_MODEL="$RUNNER_TEMP/kokoro-v1.0.onnx" KOKORO_VOICES="$RUNNER_TEMP/voices-v1.0.bin" python film/hf/tools/voice.py $VOICE | tee -a "$GITHUB_STEP_SUMMARY"
+          for n in $VOICE; do cp "film/hf/voice/$n.wav" "film/hf/out/voice-$n.wav"; done
+      - if: steps.ask.outputs.mix == 'true'
+        run: |
+          python film/hf/tools/sound.py | tee -a "$GITHUB_STEP_SUMMARY"
+          ffmpeg -v error -y -i film/hf/assets/sound.wav -c:a flac film/hf/out/mix.flac
+          ffmpeg -v error -y -i film/hf/assets/sound.wav -b:a 160k film/hf/out/mix.mp3
+      - uses: actions/upload-artifact@v4
+        with: { name: sound, path: film/hf/out/*, compression-level: 0, retention-days: 14 }
