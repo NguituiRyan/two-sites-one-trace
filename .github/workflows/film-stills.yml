@@ -1,4 +1,4 @@
-# Draws a few stills of this repo's own demo film, to look at before the real render. Start it by changing film/stills.json.
+# Draws a few stills of this repo's own demo film, to look at before the real render. Set film/stills.json, then start it by hand.
 name: film-stills
 on:
   workflow_dispatch:                        # by hand only: gh workflow run <file> --ref film
@@ -17,7 +17,7 @@ jobs:
         with: { node-version: 22 }
       - run: |
           for i in 1 2 3; do timeout 90 sudo apt-get -o Acquire::http::Timeout=15 -o Acquire::Retries=2 update -qq && timeout 150 sudo apt-get -o Acquire::http::Timeout=15 install -y -qq --no-install-recommends ffmpeg >/dev/null && break; sudo pkill apt-get || true; sleep 5; done; ffmpeg -version | head -1
-      - run: node film/hf/tools/look.mjs "$(jq -r .samples film/stills.json)" "$(jq -r .what film/stills.json)" | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: TITLE="$(jq -r '.title // ""' film/stills.json)" node film/hf/tools/look.mjs "$(jq -r .samples film/stills.json)" "$(jq -r .what film/stills.json)" | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: stills
