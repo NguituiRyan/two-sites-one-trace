@@ -18,7 +18,7 @@ rng = np.random.default_rng(7)
 
 
 def add(track, sound, at, gain=1.0, pan=0.0):
-    i = int(round(at * RATE)); sound = sound[: max(0, N - i)]
+    i = max(0, int(round(at * RATE))); sound = sound[: max(0, N - i)]
     track[i:i + len(sound), 0] += sound * gain * np.cos((pan + 1) * np.pi / 4) * 1.414
     track[i:i + len(sound), 1] += sound * gain * np.sin((pan + 1) * np.pi / 4) * 1.414
 
