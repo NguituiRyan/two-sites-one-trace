@@ -80,6 +80,10 @@ function openActionWindow(url, signal, brand) {
   });
 }
 
+// How long a partner's hidden frame may take to load its page, runtime and tools. On a busy
+// laptop the traces showed more than ten seconds, the old limit.
+const FRAME_MS = 25000;
+
 export class ActionBridgeClient {
   constructor(url, brand) { this.url = url; this.brand = brand; this.pending = new Map(); this.seq = 0; }
   async connect(popup = false, signal) {
@@ -104,7 +108,7 @@ export class ActionBridgeClient {
         peer.postMessage({ protocol, type: "connect" }, origin, [channel.port2]);
         this.handshakeCleanup(); this.rejectHandshake = null; resolve();
       };
-      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : 10000);
+      const timer = setTimeout(() => { this.handshakeCleanup(); reject(new Error("Action bridge unavailable. Check framing policy, callerOrigins and login; no action was sent.")); }, popup ? 120000 : FRAME_MS);
       window.addEventListener("message", receive);
     });
     // Attach rejection immediately even while waiting for the user's click.
@@ -139,6 +143,46 @@ export class ActionBridgeClient {
   }
 }
 
+// One hidden frame for each partner, kept open for its read-only tools. Each tool call used
+// to open a page of its own on the partner's site, and wait for it to load the runtime and
+// the partner's code. The traces showed that wait was nearly all of a tool call's time. The
+// partner's bridge runs one call at a time, so calls queue. The frame closes when idle.
+class SharedFrame {
+  static IDLE_MS = 20000;
+
+  constructor(url, brand, client) {
+    Object.assign(this, { url, brand, client, tail: Promise.resolve(), idle: null });
+    this.rest();
+  }
+
+  /** Run one call in the frame, after those before it. `opening` traces a new frame. */
+  run(call, signal, opening) {
+    const turn = this.tail.then(async () => {
+      if (signal?.aborted) throw new Error("Action was cancelled.");
+      clearTimeout(this.idle);
+      const abort = () => this.close();
+      signal?.addEventListener("abort", abort, { once: true });
+      try {
+        if (!this.client?.port) {
+          this.client = new ActionBridgeClient(this.url, this.brand);
+          const opened = opening?.();
+          try { await this.client.connect(false, signal); } finally { opened?.end(); }
+        }
+        return await call(this.client);
+      } catch (error) {
+        this.close(); // after a failure, the next call starts with a fresh frame
+        throw error;
+      } finally { signal?.removeEventListener("abort", abort); this.rest(); }
+    });
+    this.tail = turn.catch(() => {});
+    return turn;
+  }
+
+  rest() { clearTimeout(this.idle); this.idle = setTimeout(() => this.close(), SharedFrame.IDLE_MS); }
+
+  close() { clearTimeout(this.idle); this.client?.dispose(); this.client = null; }
+}
+
 export async function registerRemoteActions(registry, scope, manifest, traceParent) {
   if (!manifest.actions) return;
   if (manifest.actions.version !== 1) throw new Error("Unsupported action protocol.");
@@ -155,18 +199,26 @@ export async function registerRemoteActions(registry, scope, manifest, tracePare
 async function discoverRemoteActions(registry, scope, url, brand, traceParent) {
   const client = new ActionBridgeClient(url, brand);
   const registered = [];
+  let shared = null;
   try {
     const opened = globalThis.__agentTracing?.frame(traceParent, new URL(url).host);
-    try { await client.connect(); }
-    catch { // explicit user-opened fallback for framing restrictions
-      opened?.end();
-      const asked = globalThis.__agentTracing?.frame(traceParent, new URL(url).host, "window");
-      try { await client.connect(true); } finally { asked?.end(); }
-    } finally { opened?.end(); }
+    // Reading which tools a partner shares never needs the visitor. This used to fall back to
+    // asking them to open the partner's window, with no time limit, so on a slow computer the
+    // chat waited for a click that made no sense. Now it fails, and the agent says so.
+    try { await client.connect(); } finally { opened?.end(); }
     const catalog = await client.request("catalog");
     if (!Array.isArray(catalog) || catalog.length > 100) throw new Error("Invalid remote action catalog.");
     if (!catalog.length) registry.discoveryIssues.push({ ...scope, page: "Remote action bridge", reason: "No actions exposed to this caller. Check the remote site's action sources and callerOrigins; host-page forms are local only." });
     for (const definition of catalog) registered.push(registry.register(scope, definition, async (args, { requestId, signal, slyData, traceParent }) => {
+      const execute = (executor) => {
+        // slyData holds only the keys the action reads, picked by the registry.
+        const trace = globalThis.__agentTracing?.headersFor(traceParent);
+        return executor.request("execute", { name: definition.name, args, requestId, slyData: slyData || {}, ...(trace ? { trace } : {}) });
+      };
+      const opening = () => globalThis.__agentTracing?.frame(traceParent, new URL(url).host);
+      if (shared && definition.effect === "read" && definition.availability !== "top-level") {
+        return shared.run(execute, signal, opening);
+      }
       // Mutations are approved on the owning origin in a top-level window. The
       // receiving bridge enforces this independently of the caller's catalog.
       const executor = new ActionBridgeClient(url, brand);
@@ -174,19 +226,21 @@ async function discoverRemoteActions(registry, scope, url, brand, traceParent) {
       signal?.addEventListener("abort", abort, { once: true });
       try {
         if (signal?.aborted) throw new Error("Action was cancelled.");
-        const opened = globalThis.__agentTracing?.frame(traceParent, new URL(url).host);
+        const opened = opening();
         try { await executor.connect(definition.effect !== "read" || definition.availability === "top-level", signal); }
         finally { opened?.end(); }
         if (signal?.aborted) throw new Error("Action was cancelled.");
-        // slyData holds only the keys the action reads, picked by the registry.
-        const trace = globalThis.__agentTracing?.headersFor(traceParent);
-        return await executor.request("execute", { name: definition.name, args, requestId, slyData: slyData || {}, ...(trace ? { trace } : {}) });
+        return await execute(executor);
       } finally { signal?.removeEventListener("abort", abort); executor.dispose(); }
     }));
   } catch (error) {
     for (const ref of registered) registry.entries.delete(ref);
     throw error;
-  } finally { client.dispose(); }
+  } finally {
+    // Keep a frame that worked for the partner's tools. Close a window the visitor opened.
+    if (registered.length && client.port && client.frame) shared = new SharedFrame(url, brand, client);
+    else client.dispose();
+  }
 }
 
 export async function serveActionBridge() {

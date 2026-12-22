@@ -7,3 +7,5 @@ video/out/
 runs/smoke.json
 runs/slow-frame.json
 runs/*.log
+runs/dev-after.json
+runs/forced-*.json

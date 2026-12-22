@@ -15,6 +15,7 @@ import { parseAgentResponse, agentPresentationContext, normalizePresentation, co
 import { applyPendingSteering, runInterruptibleModelCall } from "./turn-control.js";
 import { assertModelForRouter, effectiveModel } from "./model.js";
 import { RemoteRegistry } from "./remote.js";
+import { Allowance } from "./allowance.js";
 
 let invocationSequence = 0;
 
@@ -636,13 +637,14 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       });
       return `Skipped ${entry.label || host}: ${budgetReason}. Continue with available results and do not retry it.`;
     }
+    let allowance = ctx.allowance || null;
     if (requiresThirdPartyApproval(entry.url, ctx.baseOrigin)) {
       // The third-party peer has not been fetched yet, so consent genuinely
       // precedes contact. A network published by this same site stays local.
-      const est = {
-        totalTokens: Math.round((requestText.length + 300) / 4) * 2,
-        costText: ctx.mock ? "$0.00 (mock)" : null,
-      };
+      // What the partner will spend cannot be known here either, so the card states a
+      // limit, and the allowance keeps the partner's agents inside it.
+      allowance = new Allowance(undefined, ctx.allowance);
+      const est = { limit: allowance.limit, costText: ctx.mock ? "$0.00 (mock)" : null };
       let decision;
       try {
         decision = await ctx.requestConsent?.({
@@ -676,7 +678,7 @@ export async function dispatchToolCall(ctx, entry, args, parentSpan, chain) {
       sly_data: downstreamSly,
       chat_filter: { chat_filter_type: "MINIMAL" },
     };
-    const { result, slyData: returned } = await session.invoke(request, { parentSpan, chain, composition: ctx.composition });
+    const { result, slyData: returned } = await session.invoke(request, { parentSpan, chain, composition: ctx.composition, allowance });
     // Keep only the fields this agent accepts back (allow.from_downstream). They join this
     // call's sly_data, never the text the model reads. "__proto__" would change the
     // object's prototype instead of adding a field, so it is skipped.
@@ -737,7 +739,8 @@ export async function runAgent(ctx, agentName, userText, parentSpan, chain) {
   };
   const local = { ...ctx, network, invocation: source.invocation,
     presentationOutput: { presentation: null, children: [] }, allowedActionRefs: new Set(catalog.map(a => a.ref)) };
-  const raw = ctx.externalRunner
+  // The LangChain runner makes its own model calls, so it cannot keep an allowance.
+  const raw = ctx.externalRunner && !ctx.allowance
     ? await ctx.externalRunner(local, agentName, userText, parentSpan, chain, {
       buildToolTable, dispatchToolCall, executeToolCalls, schemaFor, argsToText,
       applyPendingSteering,
@@ -792,12 +795,13 @@ export async function runAgentManual(ctx, agentName, userText, parentSpan, chain
       }
       const onContentDelta = isTopFrontMan ? (t) => ctx.onAnswerDelta?.(t) : undefined;
       const attempt = await runModelCallInTime(ctx.composition, isTopFrontMan ? ctx.turnControl : null, (signal) =>
-        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal }));
+        llm.chat({ model, messages, tools: toolSchemas, origin, parentSpan: agentSpan, onContentDelta, signal, maxReply: ctx.allowance?.room(messages, toolSchemas) }));
       if (attempt.interrupted) {
         step -= 1; // steering retries the same model step; it is not an agent step
         continue;
       }
       const res = attempt.value;
+      ctx.allowance?.charge(res.usage, messages, toolSchemas, res);
       if (isTopFrontMan && ctx.turnControl?.pending.length) {
         step -= 1;
         continue;

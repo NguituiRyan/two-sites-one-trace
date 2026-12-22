@@ -75,6 +75,8 @@ async function serveSite(site, req, res) {
     const type = TYPES[path.extname(file)] || "application/octet-stream";
     let content = await readFile(file);
     if (/\.(json|js|html)$/.test(file) && !name.startsWith("/tracing/")) content = localise(content.toString("utf8"));
+    // TOKEN_LIMIT forces a low limit on the other site's agent, to see it being stopped.
+    if (name === "/runtime/allowance.js" && process.env.TOKEN_LIMIT) content = String(content).replace(/(PARTNER_TOKEN_LIMIT = )\d+/, `$1${Number(process.env.TOKEN_LIMIT)}`);
     const headers = { "Content-Type": type, "Cache-Control": "no-store" };
     if (PUBLIC.some((p) => p.test(name))) headers["Access-Control-Allow-Origin"] = "*";
     if (name === "/runtime/sandbox-worker.js") headers["Content-Security-Policy"] = WORKER_CSP;

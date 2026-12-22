@@ -33,6 +33,8 @@ import { isPublisherFundedRouter } from "./engine.js";
 import { trustedHtml } from "./trusted-types.js";
 
 export const AI_MODEL_SETTINGS_LABEL = "AI model settings";
+// What the visitor reads when the model ends a turn without a word.
+export const EMPTY_REPLY = "The AI model sent back an empty reply. Anything it did on the page is still there. Please ask again.";
 export const API_KEY_HELP_URL = "https://ai.google.dev/gemini-api/docs/api-key";
 export const API_KEY_PROVIDERS = [
   // First, because sites built with the agentify-website skill use hosted Otari by default.
@@ -671,10 +673,12 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       turnStatusController.finalAnswerStarted();
       const clean = visibleText(result.text);
       // Always show the cleaned text — never the raw answer or retained streamed text
-      // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine: widgets carry the turn.
-      if (!currentBot) currentBot = addBubble(msgs, "bot", clean);
-      renderMarkdown(currentBot, clean);
-      if (!clean) currentBot.remove();
+      // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine when a widget
+      // carries the turn. Otherwise say so: a message that gets no answer looks ignored.
+      const shown = clean || (result.presentation ? "" : EMPTY_REPLY);
+      if (!currentBot) currentBot = addBubble(msgs, "bot", shown);
+      renderMarkdown(currentBot, shown);
+      if (!shown) currentBot.remove();
       renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
@@ -969,13 +973,14 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
     peerLabels.set(info.peerOrigin, info.peerLabel);
     statusEl.classList.remove("busy");
     statusText.textContent = `Waiting for your OK to contact ${info.peerLabel}…`;
-    const tokens = info.est?.totalTokens ? `~${Number(info.est.totalTokens).toLocaleString()} tokens` : "";
+    const tokens = info.est?.limit ? `may use up to ${Number(info.est.limit).toLocaleString("en")} of your AI tokens`
+      : info.est?.totalTokens ? `est. ~${Number(info.est.totalTokens).toLocaleString("en")} tokens` : "";
     const cost = info.est?.costText ? ` (~${info.est.costText})` : "";
     const el = document.createElement("div");
     el.className = "ns-msg bot ns-consent";
     el.innerHTML = trustedHtml(
       `<div class="ns-consent-title">🔗 Contact <b>${escapeHtml(info.peerLabel)}</b> on your behalf?</div>` +
-      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · est. " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
+      `<div class="ns-consent-sub">${escapeHtml(info.peerOrigin)}${tokens ? " · " + escapeHtml(tokens) + escapeHtml(cost) : ""}</div>` +
       (info.requestText ? `<div class="ns-consent-req">“${escapeHtml(info.requestText.slice(0, 140))}”</div>` : "") +
       `<div class="ns-consent-actions">` +
         `<button data-d="allow">Allow</button>` +

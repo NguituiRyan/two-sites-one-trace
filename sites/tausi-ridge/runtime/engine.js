@@ -394,7 +394,7 @@ export class Engine {
     return normalized;
   }
 
-  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, isTop, history, turnControl }) {
+  _makeCtx({ network, base, bundleUrl, integrity, manifest, llm, slyData, chain, composition, allowance, isTop, history, turnControl }) {
     const self = this;
     const ctx = {
       network,
@@ -409,6 +409,7 @@ export class Engine {
       trace: this.trace,
       slyData,
       composition,
+      allowance: allowance || null, // what a partner may spend of the visitor's tokens
       // Prior conversation turns ([{role,content}]), only for the top front-man.
       history: history || [],
       turnControl: turnControl || null,
@@ -653,7 +654,7 @@ class Session {
     return front?.function || { description: this.network.name };
   }
 
-  async invoke(request, { parentSpan, chain = [], composition } = {}) {
+  async invoke(request, { parentSpan, chain = [], composition, allowance } = {}) {
     const trace = this.engine.trace;
     const span = trace.start("remote_call", {
       parent: parentSpan,
@@ -664,6 +665,7 @@ class Session {
       requestPayload: { ...request, sly_data: redactSlyData(request.sly_data) },
       network: this.network.name,
       brand: this.brand,
+      limit: allowance?.limit,
     });
     try {
       const invocationChain = [...chain, RemoteRegistry.keyOf(this.base, this.network.name)];
@@ -677,6 +679,7 @@ class Session {
         slyData: { ...(request.sly_data || {}) },
         chain: invocationChain,
         composition,
+        allowance,
         isTop: false,
       });
       const result = await runAgent(ctx, this.network.findFrontMan(), request.user_message.text, span, invocationChain);
@@ -685,6 +688,7 @@ class Session {
       // into the text its model reads.
       return { result, slyData: this.engine.upstreamSlyData(this.network, ctx.slyData) };
     } catch (err) {
+      if (allowance && allowance.stopped) trace.note("allowance_reached", { parent: span, limit: allowance.limit, spent: allowance.spent });
       trace.fail(span, err);
       // The calling agent's tool call fails too, so its events say tool.failed. The agent
       // still reads "Error from <host>: ...": the partner's network failed while it ran.

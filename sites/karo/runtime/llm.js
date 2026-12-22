@@ -66,7 +66,7 @@ export class LlmClient {
   // messages: [{role, content, tool_calls?, tool_call_id?, name?}]
   // tools: [{type:'function', function:{name, description, parameters}}]
   // onContentDelta: (text) => void  — streamed natural-language tokens
-  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal }) {
+  async chat({ model, messages, tools, origin, parentSpan, onContentDelta, signal, maxReply }) {
     model = normalizeModelName(model);
     // A real (non-mock) router with no API key: refuse rather than forward the
     // placeholder "demo" to a live provider (which returns a confusing 401). This
@@ -94,6 +94,8 @@ export class LlmClient {
       // Without this, an OpenAI-compatible stream ends with no token counts at all.
       stream_options: { include_usage: true },
     };
+    // The room a partner call has left, so one long reply cannot pass the visitor's limit.
+    if (maxReply) body.max_completion_tokens = maxReply;
     if (tools && tools.length) {
       body.tools = tools;
       body.tool_choice = "auto";
