@@ -11,7 +11,7 @@ AT = {
     "hang": [(0, "So I made the tracing close any chat\nthat never answers,"), (3.24, "and slowed the school's page down on purpose."), (6.29, "Now the trace told me everything."), (8.60, "Ten seconds, waiting for a hidden page."), (11.59, "Then eighty-five seconds, waiting for the parent\nto open a window that nobody needed.")],
     "promise": [(0, "Second bug."), (1.02, "The card promised about\ntwo hundred and fifty tokens."), (4.34, "The school's agent spent\nmore than twelve thousand."), (7.10, "On the parent's key.")],
     "mask": [(0, "Third bug."), (0.91, "My own privacy mask turned up\nin the school's reply."), (4.39, "So a model had written out an account number,\nagainst its own rules."), (8.49, "One sentence in my instructions had asked for it.")],
-    "fixes": [(0, "The fixes."), (1.06, "Reading the school's list of tools\nnever needs a click."), (4.40, "The card states a limit,\nand the runtime keeps it."), (7.48, "And the school gets one question only:"), (9.80, "is this letter real?")],
+    "fixes": [(0, "The fixes."), (1.06, "Reading the school's list of tools\nnever needs a click."), (4.40, "The card states a limit,\nand the runtime keeps it."), (7.55, "And Karo Desk is told to ask one thing:"), (9.98, "is this letter real?")],
     "after": [(0, "Twelve messages again."), (1.67, "Twelve answers."), (3.05, "The school's agent spends half the tokens."), (5.5, "No account numbers."), (6.92, "It is not faster, and the post says so.")],
     "end": [(0, "With the same slow page as before,"), (2.27, "the parent now gets an answer in thirty seconds."), (5.27, "One trace,"), (6.24, "two websites,"), (7.21, "and three bugs I could not see without it.")],
 }
