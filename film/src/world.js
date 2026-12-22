@@ -138,7 +138,7 @@ const SCENES = {
       drop(promised, 0, t, 0.45, 2); drop(n252, 0, t, 3.95, 2); spent.children.forEach((m, i) => drop(m, i * DISC, t, when[i], 3, 0.22)); drop(n12k, 11.35, t, 6.95, 1.6, 0.24); return { ...NOON, ...follow(cam(t), t < 4.6 ? 7 : 13), fog: [80, 300] }; } };
   },
   mask() {
-    const cam = path([[0, { at: [-9.5, 0, -2.2], px: 104, az: -20, el: 40, fov: 30, f: 0.45 }], [4.75, { at: [-4.7, 0, 1.4], px: 107, az: -7, el: 47, fov: 30, f: 0.25 }]]), cam2 = path([[8.75, { at: [0, 0, 60], px: 66, az: 0, el: 74, fov: 26, f: 0.05 }], [12, { at: [0, 0, 60], px: 68, az: 0, el: 77, fov: 26 }]]);
+    const cam = path([[0, { at: [-9.5, 0, -2.2], px: 104, az: -20, el: 40, fov: 30, f: 0.45 }], [4.75, { at: [-5.1, 0, 1.4], px: 101, az: -7, el: 47, fov: 30, f: 0.25 }]]), cam2 = path([[8.75, { at: [0, 0, 60], px: 66, az: 0, el: 74, fov: 26, f: 0.05 }], [12, { at: [0, 0, 60], px: 68, az: 0, el: 77, fov: 26 }]]);
     const k = 1.31, x = (1920 - 1461 * k) / 2, y = (1080 - 726 * k) / 2; hit(2.25, "clack", 1); hit(4.75, "clack", 0.8); hit(8.75, "paper", 0.9); hit(10.4, "scratch", 0.8);
     const pen = document.createElement("canvas").getContext("2d"), wide = (s) => ((pen.font = "150px Georgia"), pen.measureText(s).width);
     const p = (t, px, py) => project(cam2(t), [(px / 4096 - 0.5) * 27, 0.02, 60 + (py / 1062 - 0.5) * 7]), line = (a, b, py) => (t) => { const [x0, y0] = p(t, a, py), [x1] = p(t, b, py); return [x0, y0, (x1 - x0) / 1000]; };
