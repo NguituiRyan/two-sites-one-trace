@@ -4,17 +4,17 @@
  "fps": 30,
  "parts": 12,
  "only": [
-  7,
-  8,
-  9
+  10,
+  11
  ],
  "crf": 14,
  "workers": 3,
  "audio": "film/audio/mix.flac",
  "name": "film",
- "note": "Parts 0 to 6 took 28 to 59 minutes. Hours before this run: 5.29. This batch: 3 parts, at most 75 min each = 3.75 h, so 9.04 at worst (about 7.3 expected). Parts 10 and 11 follow after a look at the hours",
+ "note": "Last two parts. Hours before this run: 7.76. At most 55 min each = 1.83 h, so 9.6 at worst with the join (about 8.9 expected: these shots draw in about 6 s a frame, part 9 needed 13).",
  "from_runs": [
   51101744921,
-  51113340730
+  51113340730,
+  51127407504
  ]
 }
