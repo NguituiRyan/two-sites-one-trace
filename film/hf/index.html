@@ -12,13 +12,13 @@ html, body { margin: 0; background: #dde6f0; }
 </style>
 </head>
 <body>
-<div id="root" data-composition-id="main" data-start="0" data-duration="116" data-width="1920" data-height="1080" data-fps="30" data-no-timeline>
+<div id="root" data-composition-id="main" data-start="0" data-duration="117.2" data-width="1920" data-height="1080" data-fps="30" data-no-timeline>
   <canvas id="room" data-layout-allow-overflow width="1920" height="1080"></canvas>
   <div id="glass" data-layout-ignore>
     <svg width="0" height="0" style="position:absolute"><filter id="pencil" x="-20%" y="-60%" width="140%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="3.2" result="d"/><feTurbulence type="fractalNoise" baseFrequency="0.7" numOctaves="1" seed="9"/><feColorMatrix values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 -2.4 2.05"/><feComposite in="d" operator="in"/></filter></svg>
   </div>
-  <audio id="sound" src="assets/sound.wav" data-start="0" data-duration="116" data-track-index="0" data-volume="1"></audio>
 </div>
+<script>window.SAMPLES = 12;</script>
 <script src="assets/film.js"></script>
 </body>
 </html>

@@ -1,10 +1,8 @@
 # Records changed lines of the narration and mixes the sound of this repo's own demo film.
-# Start it by changing film/sound.json: {"voice": ["line", ...], "mix": true}
+# Started by hand, on the `film` branch, where the film's render files are.
 name: film-sound
 on:
-  push:
-    branches: [film]
-    paths: [film/sound.json]
+  workflow_dispatch:                        # by hand only: gh workflow run <file> --ref film
 permissions:
   contents: read
 concurrency:

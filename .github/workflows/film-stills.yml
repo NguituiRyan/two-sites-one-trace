@@ -1,9 +1,7 @@
 # Draws a few stills of this repo's own demo film, to look at before the real render. Start it by changing film/stills.json.
 name: film-stills
 on:
-  push:
-    branches: [film]
-    paths: [film/stills.json]
+  workflow_dispatch:                        # by hand only: gh workflow run <file> --ref film
 permissions:
   contents: read
 concurrency:

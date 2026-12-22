@@ -1,0 +1,15 @@
+{
+ "project": "film/hf",
+ "duration": 117.2,
+ "fps": 30,
+ "parts": 12,
+ "only": [
+  0,
+  6
+ ],
+ "crf": 14,
+ "workers": 3,
+ "audio": "",
+ "name": "film",
+ "note": "two parts first, to measure the cost: 12 parts x 293 frames, expected 7.2 h at 12 samples"
+}
