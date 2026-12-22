@@ -34,8 +34,11 @@ async function main() {
     const answers = {};
     for (const { envelope } of records) {
       const { url, body } = readdress(envelope, dsn);
-      const status = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-sentry-envelope" }, body }).then((r) => r.status);
-      answers[status] = (answers[status] || 0) + 1;
+      const res = await fetch(url, { method: "POST", headers: { "Content-Type": "application/x-sentry-envelope" }, body });
+      answers[res.status] = (answers[res.status] || 0) + 1;
+      // Sentry can answer 200 and still name the kinds of data it will drop. Stop there.
+      const limits = res.headers.get("x-sentry-rate-limits");
+      if (!res.ok || limits) throw new Error(`${name}: Sentry answered ${res.status}, limits ${limits}, after ${JSON.stringify(answers)}`);
     }
     console.log(`${name}: ${records.length} envelopes, answers ${JSON.stringify(answers)}`);
   }
