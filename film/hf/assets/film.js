@@ -31871,7 +31871,7 @@ void main() {
       };
       SCENES = {
         hook() {
-          const cam = path([[0, { at: [36, 4.1, zw], px: 60, az: -58, el: 7, fov: 46, f: 0.16 }], [2.5, { at: [58, 3.6, zw], px: 58, az: -64, el: 7, fov: 48 }], [4.7, { at: [99, 3.2, zw], px: 74, az: -46, el: 10, fov: 40, f: 0.2 }], [8.9, { at: [48, 0, 19], px: 14.4, az: -19, el: 47, fov: 28, f: 0 }]]);
+          const cam = path([[0, { at: [36, 4.1, zw], px: 60, az: -58, el: 7, fov: 46, f: 0.16 }], [2.5, { at: [58, 3.6, zw], px: 58, az: -64, el: 7, fov: 48 }], [4.7, { at: [93, 4.3, zw], px: 55, az: -34, el: 10, fov: 38, f: 0.12 }], [8.9, { at: [48, 0, 19], px: 14.4, az: -19, el: 47, fov: 28, f: 0 }]]);
           const ride = (t) => mix(27, 81, E.io(ramp(t, 0.15, 4.5)));
           hit(0.02, "low", 0.9);
           hit(4.65, "clack", 0.7);
