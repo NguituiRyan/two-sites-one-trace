@@ -31918,7 +31918,7 @@ void main() {
             }
           });
           hit(5.95, "slide", 0.7);
-          return { room: trace, glass: [real("assets/shots/sentry-trace.png", 1461, 991, { k, x, y, from: 5.95, to: 9.02, long: 0.85, push: 0.02, about: [0.75, 0.45], marks: [{ d: bracket(1344, 294.5 + 24.03 * 9.6, 294.5 + 24.03 * 23.4), at: 6.95, long: 0.5 }] }), say("Blue: Karo Desk.  Orange: the school's site.", { x: 120, y: 925, size: 46, from: 2.3, to: 5.2 }), say("This part\nran on the\nschool's site", { x: 1634, y: 672, size: 36, from: 7.2, to: 9 })], at: (t) => {
+          return { room: trace, glass: [real("assets/shots/sentry-trace.png", 1461, 991, { k, x, y, from: 5.95, to: 9.02, long: 0.85, push: 0.02, about: [0.75, 0.45], marks: [{ d: bracket(1344, 294.5 + 24.03 * 9.6, 294.5 + 24.03 * 23.4), at: 6.95, long: 0.5 }] }), say("Blue: Karo Desk.  Orange: the school's agent.", { x: 120, y: 925, size: 46, from: 2.3, to: 5.2 }), say("This part\nis the\nschool's agent", { x: 1634, y: 672, size: 36, from: 7.2, to: 9 })], at: (t) => {
             whole.forEach((m, i) => drop(m, ONE.thick / 2, t, TRACE_AT[i], 2.4));
             return { ...MORNING, ...follow(cam(t), 17), fog: [60, 220] };
           } };
@@ -32029,7 +32029,7 @@ void main() {
           return { room: (t) => t < 4.65 ? long : t < 7.77 ? gate : desk, glass: [mark(under(0, 1e3, 0, 5), (t) => {
             const [x, y, s] = cardPlace(b(t), pocket2.position, 4.4, 6.16, 35, 413, 400, 560);
             return [x, y, s * 160 / 1e3];
-          }, { at: 5, to: 6.1, long: 0.5, width: 12 }), say("The page takes 18.9 s.\nNo extra window to open.", { x: 1800, y: 100, size: 46, align: "right", from: 2.6, to: 4.62 }), say("Most tokens the school's\nagent used after the fix", { x: 90, y: 290, size: 42, from: 6.35, to: 7.77 })], at: (t) => {
+          }, { at: 5, to: 6.1, long: 0.5, width: 12 }), say("The page takes 18.9 s.\nNo extra window to open.", { x: 1800, y: 100, size: 46, align: "right", from: 2.6, to: 4.62 }), say("After the fix, its agent used\nat most 9,601 tokens.\nThe limit is now 15,000.", { x: 90, y: 290, size: 42, from: 6.35, to: 7.77 })], at: (t) => {
             if (t < 4.65) {
               const u = E.in(ramp(t, 1.45, 1.3)) * 170;
               hang[WAIT].position.y = BIG.thick / 2 + u;
