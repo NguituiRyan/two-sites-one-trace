@@ -32,6 +32,8 @@ Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is
 
 Browsers have no `AsyncLocalStorage`, so nothing here relies on an "active" span. Every span names its parent.
 
+![One chat in Sentry: 29 spans, from the parent's message on Karo Desk to the clerk on the school's site. Two captures of one page, joined.](shots/sentry-trace.png)
+
 ## What it found
 
 Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before` is the old release.

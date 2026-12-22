@@ -47,6 +47,8 @@ function waterfall(trace, { height = 34, keep = () => true } = {}) {
 }
 
 const appear = (node, from, t) => { const e = ease((t - from) / 0.5); node.style.opacity = e; node.style.translate = `0 ${(1 - e) * 24}px`; };
+/** A real screenshot takes the place of what was drawn. */
+const swap = (pic, nodes, from, t) => { if (pic.missing) return; appear(pic, from, t); for (const n of nodes) n.style.opacity = 1 - ease((t - from) / 0.5); };
 const shot = (name, style) => { const i = el(`<img class="shot" src="${name}" style="${style}">`); i.onerror = () => { i.missing = true; i.style.display = "none"; }; return i; };
 
 function build(data) {
@@ -59,16 +61,18 @@ function build(data) {
     return (t) => { appear(h, 0, t); appear(p, 2.4, t); appear(card, 1, t); };
   });
   scene("trace", `<h1>Two websites, two agents, one trace</h1>${key}<p class="note" style="bottom:14px">Drawn from the spans of one recorded chat.</p>`, (s) => {
-    const w = waterfall(data.whole, { height: 29, keep: (r) => r.depth < 7 }), pic = shot("../shots/sentry-trace.png", "left:168px;top:200px;width:1640px"); s.append(w, pic);
-    return (t, d) => { w.at(((t - 0.3) / (pic.missing ? d - 1.5 : d * 0.45)) * data.whole.total); if (!pic.missing) appear(pic, d * 0.52, t); };
+    const w = waterfall(data.whole, { height: 29, keep: (r) => r.depth < 7 }), pic = shot("../shots/sentry-trace.png", "left:168px;top:196px;height:860px"); s.append(w, pic);
+    return (t, d) => { w.at(((t - 0.3) / (pic.missing ? d - 1.5 : d * 0.45)) * data.whole.total); swap(pic, [w, ...s.querySelectorAll(".k, .note")], d * 0.52, t); };
   });
   scene("missing", `<h1>12 messages. 9 answers. And 3 chats that were not there.</h1><div class="tiles"></div><p class="big" style="margin-top:46px">A span is sent when it <b>ends</b>. A chat that hangs never ends.</p>`, (s) => {
-    const box = s.children[1], tiles = [...Array(12)].map((_, i) => { const hung = [1, 6, 10].includes(i); const n = el(`<div class="tile${hung ? " hung" : ""}">${hung ? "no answer" : "answered"}</div>`); box.append(n); return n; });
-    return (t, d) => { appear(s.children[0], 0, t); tiles.forEach((n, i) => appear(n, 0.6 + i * 0.22, t)); appear(s.children[2], d - 4.6, t); };
+    const pic = shot("../shots/sentry-missing.png", "left:168px;top:330px;width:1640px"), note = el(`<p class="note" style="font-size:36px;bottom:110px">One of the three in Sentry: six finished spans, and no chat turn span above them.</p>`), box = s.children[1];
+    s.append(pic, note);
+    const tiles = [...Array(12)].map((_, i) => { const hung = [1, 6, 10].includes(i); const n = el(`<div class="tile${hung ? " hung" : ""}">${hung ? "no answer" : "answered"}</div>`); box.append(n); return n; });
+    return (t, d) => { appear(s.children[0], 0, t); tiles.forEach((n, i) => appear(n, 0.6 + i * 0.22, t)); appear(s.children[2], d - 6.6, t); if (t > d - 4.4) swap(pic, [box, s.children[2]], d - 4.4, t); else pic.style.opacity = 0; appear(note, d - 4.4, t); };
   });
   scene("hang", `<h1>What it was waiting for</h1>${key}<p class="note">Drawn from the spans of the test with a slow page.</p>`, (s) => {
     const w = waterfall(data.hang, { height: 45 }), card = shot("../shots/second-card-crop.png", "right:110px;top:60px;height:960px"), pic = shot("../shots/sentry-hang.png", "left:168px;top:200px;width:1640px"); s.append(w, pic, card);
-    return (t, d) => { w.at(t < d * 0.42 ? 0.1 + (t / (d * 0.42)) * 14.4 : 14.4 + ease((t - d * 0.42) / 4) * 85.7); if (!pic.missing) appear(pic, d * 0.62, t); appear(card, d - 4.2, t); };
+    return (t, d) => { w.at(t < d * 0.42 ? 0.1 + (t / (d * 0.42)) * 14.4 : 14.4 + ease((t - d * 0.42) / 4) * 85.7); swap(pic, [w, ...s.querySelectorAll(".k, .note")], d * 0.56, t); appear(card, d - 4.2, t); };
   });
   scene("promise", `<h1>The card said 252 tokens</h1><p class="big">Promised to the parent: <b>252</b></p><div class="meter" style="background:var(--green)"></div><p class="big">Spent by the school's agent: <b id="spent"></b></p><div class="meter" style="background:var(--red)"></div><p class="note">One of the 9 handoffs, drawn to scale. All 9 went over by 45 to 65 times.</p>`, (s) => {
     const [h, , a, p, b] = s.children;
@@ -87,9 +91,9 @@ function build(data) {
     return (t, d) => { appear(s.children[0], 0, t); rows.forEach((r, i) => { r.style.opacity = ease((t - (i ? 0.4 + (i - 1) * (d - 3) / 3.4 : 0)) / 0.5); }); };
   });
   scene("end", `<h1 style="font-size:64px;margin-bottom:14px;max-width:none;white-space:nowrap">The same slow page, answered in 30 seconds</h1>${key}`, (s) => {
-    const w = waterfall(data.fixed, { height: 30 }); s.append(w);
+    const w = waterfall(data.fixed, { height: 30 }), pic = shot("../shots/sentry-fixed.png", "left:168px;top:180px;height:805px"); s.append(w, pic);
     s.append(el(`<p class="note" style="bottom:26px">github.com/NguituiRyan/two-sites-one-trace &nbsp;·&nbsp; Traced with Sentry Agent Tracing &nbsp;·&nbsp; Voice: Kokoro, a synthetic voice</p>`));
-    return (t, d) => w.at((t / (d * 0.55)) * data.fixed.total);
+    return (t, d) => { w.at((t / (d * 0.45)) * data.fixed.total); swap(pic, [w, s.querySelector(".k")], d * 0.5, t); };
   });
   return scenes;
 }

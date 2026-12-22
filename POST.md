@@ -2,6 +2,7 @@
 title: "The chats that hung were the ones missing from Sentry: one trace across two websites"
 published: false
 tags: devchallenge, sentrychallenge
+cover_image: https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/cover.png
 ---
 
 *This is a submission for the [Sentry Agent Tracing Challenge](https://dev.to/challenges/sentry-2026-12-02)*
@@ -28,13 +29,13 @@ You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app
 
 ## Code
 
-{{REPO}}
+{% github NguituiRyan/two-sites-one-trace %}
 
 The commit tagged `before` has every bug in this post.
 
 ## How I Traced My Agent with Sentry
 
-I used `@sentry/browser` 11.29 with hand-made `gen_ai.*` spans, because no Sentry integration knows this runtime. The runtime already announces what it does on a small event bus, so one file, [`tracing/agent-tracing.js`]({{REPO}}/blob/main/tracing/agent-tracing.js), turns those events into spans:
+I used `@sentry/browser` 11.29 with hand-made `gen_ai.*` spans, because no Sentry integration knows this runtime. The runtime already announces what it does on a small event bus, so one file, [`tracing/agent-tracing.js`](https://github.com/NguituiRyan/two-sites-one-trace/blob/main/tracing/agent-tracing.js), turns those events into spans:
 
 | In the trace | Span | What it holds |
 | --- | --- | --- |
@@ -60,9 +61,9 @@ Sentry.continueTrace({ sentryTrace: trace["sentry-trace"], baggage: trace.baggag
 
 **There is no "current span" in a browser.** Node has `AsyncLocalStorage`. Browsers do not, and here two agents can be busy at once. So nothing relies on an active span: every span is started with its parent named.
 
-Before a span is made, [`tracing/redact.js`]({{REPO}}/blob/main/tracing/redact.js) replaces letter codes, account numbers, phone numbers and PINs with labels such as `[account]`. A test fails if a recorded envelope holds one. That choice turned out to find a bug.
+Before a span is made, [`tracing/redact.js`](https://github.com/NguituiRyan/two-sites-one-trace/blob/main/tracing/redact.js) replaces letter codes, account numbers, phone numbers and PINs with labels such as `[account]`. A test fails if a recorded envelope holds one. That choice turned out to find a bug.
 
-One thing about how the data got to Sentry. A small tunnel on my laptop kept a copy of every envelope the browser sent, and I sent those copies on to Sentry afterwards with [`scripts/send.mjs`]({{REPO}}/blob/main/scripts/send.mjs). The spans are the original ones, with their original times. The same envelopes are in the repo, so you can check every number below without an account.
+One thing about how the data got to Sentry. A small tunnel on my laptop kept a copy of every envelope the browser sent, and I sent those copies on to Sentry afterwards with [`scripts/send.mjs`](https://github.com/NguituiRyan/two-sites-one-trace/blob/main/scripts/send.mjs). The spans are the original ones, with their original times. The same envelopes are in the repo, so you can check every number below without an account.
 
 ## What the Traces Showed
 
@@ -74,21 +75,19 @@ On the old release, three of the 12 chats never answered. When I went to look at
 
 The reason is simple once you see it. **A span is sent when it ends.** A chat that hangs never ends. So a dashboard built on finished turns would have shown nine healthy chats out of nine.
 
-I fixed the tracing first. A turn with no answer after 100 seconds is now closed as an error, with a `chat.unanswered` attribute, and so is a turn whose visitor closes the tab. I also gave the hidden frame its own span. Then I made the school's frame slow on purpose, by 12 seconds, and the hang explained itself:
+Sentry's own Agents page shows the gap, if you know to look. It covers all 27 chats behind this post. The first tool ran 27 times, but `karo_desk` has only 24 runs. The other three are the chats that hung.
 
-```
-chat turn                                      100.01s  error: no answer
-  invoke_agent karo_desk
-    execute_tool tausi_ridge                    97.26s
-      consent card for Tausi Ridge               1.65s
-      fetch agent from tausi-ridge              95.60s
-        open frame on tausi-ridge               10.01s
-        ask the visitor to open a window        85.57s
-```
+![Sentry's Agents page: 24 runs of karo_desk, 23 of school_office, 9 of admissions_clerk, and 27 calls of the first tool](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-agents.png)
+
+I fixed the tracing first. A turn with no answer after 100 seconds is now closed with an error status and a `chat.unanswered` attribute, and so is a turn whose visitor closes the tab. I also gave the hidden frame its own span. Then I made the school's frame slow on purpose, by 12 seconds, and the hang explained itself:
+
+![The hung chat in Sentry: a chat turn of 1.67 minutes, a hidden page that took 10.01 seconds, then 1.43 minutes of asking the visitor to open a window](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-hang.png)
+
+Sentry's waterfall does not mark this turn as failed, and it opens no issue: the header says **Issues 0**. A span with an error status is not an issue. The length gives it away, and so does the attribute.
 
 The frame had 10 seconds to open. On a busy laptop it sometimes needs more: in the 12 chats on the new release, four frames took between 11 and 22 seconds. The runtime then fell back to asking the parent to open the school's window "so you can check and finish this there". There was nothing to check and nothing to finish: it only wanted a list of the school's tools. And it waited for that click with no time limit.
 
-{{SHOT second-card-before}}
+![The chat with two cards: the first says Allowed, the second says the school will open its own window, with an Open button and a Cancel button](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/second-card-before.png)
 
 **The fix:** reading a list never asks the parent for anything. The frame gets 25 seconds. If that is not enough, the call fails and the agent says it could not reach the school.
 
@@ -148,11 +147,31 @@ With the same 12-second frame, the old release waited until I gave up on it. The
 
 ## Traces and Screenshots
 
-{{SHOTS}}
+All of these are the recorded chats, in Sentry. The first and the last are too tall for my screen, so each is two captures of one page, joined.
+
+**One question, two websites, one trace.** Everything from `agent.handoff` down to the last `chat` of `school_office` belongs to the school's site.
+
+![A full trace of 29 spans: chat turn, karo_desk, the consent card, the handoff, school_office and admissions_clerk](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-trace.png)
+
+**A chat that hung, before I fixed the tracing.** Six finished spans, and nothing above them. The page is titled "chat turn", but the tree has no `chat turn` span. The last thing Sentry heard about was the parent clicking **Allow**.
+
+![A trace of 6 spans with no parent, ending with the consent card](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-missing.png)
+
+**The promise and the bill, on one span.** `handoff.promised` is 252. `spend.total` is 12686. (Also two captures, joined.)
+
+![The details of an agent.handoff span: promised 252, times_promise 50.3, spend total 12686](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-promise.png)
+
+**My mask, in the school's reply.** The last line is the one that gave it away: `account number [account]`.
+
+![The school's last model call, with a fee table and the line Official payment account, account number account in brackets](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-mask.png)
+
+**The same slow page, on the new release.** The hidden page took 18.94 seconds. The parent waited, and got an answer after 30.17.
+
+![A trace of 21 spans on release 2.0.0, 30.17 seconds long, with an answer](https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/sentry-fixed.png)
 
 ## What I learned
 
-- **Look for what is missing.** I would have trusted a clean dashboard. Counting messages sent against turns received is now part of my test script.
+- **Look for what is missing.** I would have trusted a clean dashboard. My test script now counts the messages it sent against the answers it got.
 - **Put the promise on the same span as the result.** Neither number looked odd alone.
 - **Give the human a span.** Without it, the parent's reading time would have been blamed on an agent, and the request for a second window would have stayed invisible.
 
