@@ -12,7 +12,6 @@ const n0 = (x) => Math.round(x).toLocaleString("en");
 const groups = (list, key) => { const all = new Map(); for (const x of list) all.set(x[key], [...(all.get(x[key]) ?? []), x]); return [...all.values()]; };
 
 function side(name) {
-  const turns = JSON.parse(readFileSync(new URL(`../runs/${name}.json`, import.meta.url), "utf8")).turns;
   const spans = spansOf(name), of = (op) => spans.filter((s) => s.op === op);
   // Only messages that were answered: a hung chat has no whole to add up.
   const done = new Set(of("ui.chat.turn").filter((s) => s.data["chat.reply_chars"] > 0).map((s) => s.trace));
@@ -22,7 +21,7 @@ function side(name) {
   const long = (op) => of(op).filter((s) => done.has(s.trace)).map((s) => s.seconds);
   return {
     "Messages added up": `${done.size}`,
-    "Time to an answer, median": `${middle(turns.filter((t) => !t.timedOut).map((t) => t.seconds)).toFixed(1)} s`,
+    "Length of the chat turn, median": `${middle(long("ui.chat.turn")).toFixed(1)} s`,
     "Tokens, both sites, median": n0(middle(calls.map((l) => sum(l.map(used))))),
     "Model calls, median": `${middle(calls.map((l) => l.length))}`,
     "Cost, median": `${middle(calls.map((l) => sum(l.map((s) => (s.data["gen_ai.usage.input_tokens"] * PRICE.in + s.data["gen_ai.usage.output_tokens"] * PRICE.out) * 100)))).toFixed(2)} US cents`,

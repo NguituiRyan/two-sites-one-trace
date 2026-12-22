@@ -31,7 +31,7 @@ function side(names) {
   return {
     "Messages answered": `${answered.length} of ${turns.length}`,
     "Slowest first opening of the school's page (answered chats only)": `${Math.max(...first).toFixed(1)} s`,
-    "Median time to an answer (answered chats only)": `${middle(answered.map((t) => t.seconds)).toFixed(1)} s`,
+    "Median length of a chat turn (answered chats only)": `${middle(of("ui.chat.turn").filter((s) => s.data["chat.reply_chars"] > 0).map((s) => s.seconds)).toFixed(1)} s`,
     "Median tokens the school's agent spent": n0(middle(spent)),
     "Most tokens the school's agent spent": n0(Math.max(...spent)),
     "Median cost of one handoff": `${middle(handoffs.map(cents)).toFixed(2)} US cents`,

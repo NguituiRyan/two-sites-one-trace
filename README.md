@@ -46,7 +46,7 @@ Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before`
 | --- | --- | --- |
 | Messages answered | 9 of 12 | 12 of 12 |
 | Slowest first opening of the school's page (answered chats only) | 7.8 s | 21.7 s |
-| Median time to an answer (answered chats only) | 27.6 s | 33.0 s |
+| Median length of a chat turn (answered chats only) | 25.5 s | 30.5 s |
 | Median tokens the school's agent spent | 12,725 | 6,465 |
 | Most tokens the school's agent spent | 16,067 | 9,601 |
 | Median cost of one handoff | 0.19 US cents | 0.09 US cents |
@@ -55,7 +55,7 @@ Twelve messages to each release, on Claude Haiku 5.5. The commit tagged `before`
 | Handoffs with an account number in a model's text | 8 of 9 | 0 of 12 |
 
 - **Chats that hung.** Reading the school's tool list could fall back to asking the parent to open the school's window, with no time limit. The tracing now closes such a turn as an error, because a span that never ends is never sent.
-- **A promise 45 to 65 times too low.** The consent card guessed from the length of the question. It now states a limit, and `runtime/allowance.js` keeps it.
+- **A promise 45 to 65 times too low.** The consent card guessed from the length of the question. It now states a limit, and `runtime/allowance.js` does not make a call that might pass it.
 - **An account number in a model's text.** One sentence in Karo Desk's instructions asked the school for it.
 
 The new release ran with a limit of 30,000 tokens. It was lowered to 15,000 afterwards, because no chat needed more than 9,601. The old chats all ran first, and the laptop was busier for the new ones.
