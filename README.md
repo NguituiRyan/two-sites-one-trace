@@ -4,6 +4,8 @@ One visitor message, two websites, two AI agents, one [Sentry](https://sentry.io
 
 **Karo Desk** helps Kenyan parents check a school's fee letter. When a parent agrees, its agent asks the school's own agent whether the letter is real. Both agents run in the parent's browser, on the parent's own AI key. This repo traces that handoff with Sentry Agent Tracing, shows what was wrong with it, and fixes it.
 
+Read [the post on DEV](https://dev.to/nguitui/the-chats-that-hung-were-the-ones-missing-from-sentry-one-trace-across-two-websites-2m53) or watch [the 100-second film](https://youtu.be/fnctimqDBFU).
+
 Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is fictional, and so is every family and letter.
 
 ## What is here
@@ -80,4 +82,4 @@ The page never holds the real key. A small relay on this computer adds it. Chrom
 - The agent runtime in `sites/*/runtime` is a changed copy of [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) (Apache 2.0). `sites/*/runtime/README.md` lists the changes made before this repo. This repo's changes are in its own commits.
 - Karo Desk and Tausi Ridge were started on 21 December 2026 by the same author. They are here as they were that day, so the first commit has the bugs the traces found.
 - Everything here is under the Apache License 2.0 (`LICENSE.txt`).
-- Built with help from Claude Code.
+- AI disclosure: Claude Code, an AI agent, built the tracing, ran the tests and wrote the post.

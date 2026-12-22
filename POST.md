@@ -1,6 +1,6 @@
 ---
 title: "The chats that hung were the ones missing from Sentry: one trace across two websites"
-published: false
+published: true
 tags: devchallenge, sentrychallenge
 cover_image: https://raw.githubusercontent.com/NguituiRyan/two-sites-one-trace/main/shots/cover.png
 ---
@@ -23,7 +23,7 @@ I started Karo Desk on 21 December, for another event. The tracing, the measurem
 
 ## Demo
 
-{{VIDEO}}
+{% youtube fnctimqDBFU %}
 
 You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app). It does not send traces, because a parent's chat is not my test data, and as I write this it still runs the old version, with the bugs below. The traced copy is in the repo and runs on your own computer with your own key.
 
@@ -175,4 +175,4 @@ All of these are the recorded chats, in Sentry. The first and the last are too t
 - **Put the promise on the same span as the result.** Neither number looked odd alone.
 - **Give the human a span.** Without it, the parent's reading time would have been blamed on an agent, and the request for a second window would have stayed invisible.
 
-*Built with help from Claude Code. Every number comes from the recorded runs in the repo.*
+*AI disclosure: Claude Code, an AI agent, built the tracing, ran the tests and wrote this post for me. Every number comes from the recorded runs in the repo.*
