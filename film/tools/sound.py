@@ -9,7 +9,6 @@ import numpy as np
 from scipy.signal import butter, resample_poly, sosfilt
 
 FILM = pathlib.Path(__file__).resolve().parents[1]
-SKILLS = pathlib.Path.home() / ".claude/skills"
 RATE = 48000
 plan = json.loads((FILM / "assets/plan.js").read_text().removeprefix("export default ").rstrip(";\n"))
 hits = json.loads((FILM / "assets/hits.json").read_text())
@@ -19,7 +18,7 @@ rng = np.random.default_rng(7)
 
 
 def add(track, sound, at, gain=1.0, pan=0.0):
-    i = int(round(at * RATE)); sound = sound[: max(0, N - i)]
+    i = max(0, int(round(at * RATE))); sound = sound[: max(0, N - i)]
     track[i:i + len(sound), 0] += sound * gain * np.cos((pan + 1) * np.pi / 4) * 1.414
     track[i:i + len(sound), 1] += sound * gain * np.sin((pan + 1) * np.pi / 4) * 1.414
 
@@ -45,7 +44,7 @@ for name, start, _ in plan:
     i = int((start + 0.35) * RATE); spoken[i:i + len(x)] = np.abs(x[: N - i])
 
 # ---- effects: Kenney's wood and card sounds; the low notes and the air are made here ----
-K = SKILLS / "brag/assets/sfx"
+K = FILM / "sfx"
 WOOD = [load(K / f"impact/impactWood_medium_00{i}.ogg") for i in range(5)] + [load(K / f"impact/impactPlank_medium_00{i}.ogg") for i in range(3)]
 TICK = [load(K / f"impact/impactWood_light_00{i}.ogg") for i in range(5)]
 PAPER = [load(K / f"casino/card-slide-{i}.ogg") for i in (1, 3, 5)]

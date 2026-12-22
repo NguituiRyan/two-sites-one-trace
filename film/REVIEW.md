@@ -1,6 +1,6 @@
 # Review of the film
 
-The critic is a separate AI agent that had not worked on the film. It saw 44 still frames, the script and the subtitles, not moving pictures.
+Each round had a new critic: a separate AI agent that had not worked on the film. It saw 42 to 45 still frames, the script and the subtitles. It did not see moving pictures or hear the sound, so motion is judged from stills and sound isn't scored.
 
 ## Round 1, 22 December 2026
 
@@ -24,4 +24,33 @@ The critic is a separate AI agent that had not worked on the film. It saw 44 sti
 | End: the longer bar leaves the frame, and the ruler has no numbers | Both bars fit, with "100 s" beside "30 s" and a numbered ruler |
 | With the sound off, the three bugs are never counted | "Bug 1", "Bug 2" and "Bug 3" are on screen |
 
-Round 2 comes when the changed frames have been drawn.
+## Round 2, 22 December 2026
+
+| Hook | Composition | 3D and light | Motion (from stills) | Type | Sound off | With narration |
+| --- | --- | --- | --- | --- | --- | --- |
+| 6.5 | 5 | 6.5 | 6 | 5 | 4 | 7.5 |
+
+A stricter critic than the first. After it, the crowded and cut-off frames were laid out again, the Sentry pages zoom in on the rows that matter, the numbers on the discs were made larger, and two captions that said where the school's agent runs were corrected: it is fetched from the school's site, and it runs in the parent's page.
+
+## Round 3, 22 December 2026 (the last)
+
+| Hook | Composition | 3D and light | Motion (from stills) | Type | Sound off | With narration |
+| --- | --- | --- | --- | --- | --- | --- |
+| 8 | 6 | 8 | 7 | 6 | 5 | 7 |
+
+| What the critic found | What changed |
+| --- | --- |
+| The limit: the card is cut off, and 15,000 above the bug's 12,686 looks like no fix | The camera is further back. "The card now says: up to 15,000 tokens. Most used: 9,601." |
+| "Those three were missing": the camera has left two of them | It stays on all twelve, and a pencil circles the three |
+| The 85 seconds in Sentry: the two circled rows have no readable names | The page moves left, and each row has a small tag |
+| Bug 3: the slip is cut off on the left, and a viewer without sound sees no leak | The slip fits. "[account] is my mask. The model wrote a number here." |
+| The first fix: "a list" of what? | The voice now says "the school's list of tools" and "never needs a click" |
+| Nothing on screen explains 10 to 22 seconds | Three captions |
+| Only the bugs are numbered | "Fix 1", "Fix 2" and "Fix 3" are too, and the bug tags stay longer |
+| Commas sink into the discs, so 12,725 reads as 12.725 | The numbers stand higher |
+| "14.4 s" beside the bar reads as its length | "from 14.4 s" |
+| The slow page's 30 s looks faster than the usual 33 s | "One chat, slow page: now it answers" |
+| Motion blur falls apart into copies | The shutter is shorter: 0.36 of a frame instead of 0.5 |
+| Small overlaps, cut labels, a red line that runs too far | Corrected, and seen in new stills |
+
+These changes came after the last scores, so no critic has scored the finished film. Three rounds is our limit.

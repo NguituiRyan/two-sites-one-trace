@@ -29,6 +29,6 @@ cd film && npx hyperframes render --fps 30 --workers 1 --browser-gpu
 
 - Voice: Kokoro (`af_heart`), a synthetic voice.
 - Music: worked out note by note in `tools/sound.py`. No recording and no music model.
-- Wood, card and click sounds: Kenney (kenney.nl), CC0.
+- Wood, card and click sounds, in `sfx/`: Kenney (kenney.nl), CC0.
 - Fonts: Archivo Black and Barlow, SIL Open Font License.
 - 3D: three.js, MIT.
