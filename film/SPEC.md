@@ -1,7 +1,7 @@
 # One square is one second
 
 GOAL:    a developer sees why a span that never ends is invisible, and that a trace can cross two websites.
-OUTPUT:  HyperFrames, 1920 x 1080, 30 fps, 115.5 s. Narration (Kokoro af_heart) is the clock.
+OUTPUT:  HyperFrames, 1920 x 1080, 30 fps, 116 s. Narration (Kokoro af_heart) is the clock.
 FACTS:   every block's place and length comes from `runs/`. Nothing is drawn shorter or in another order than it was recorded. Steps too short to see are drawn as thin chips, as Sentry does. Real Sentry pages are shown unedited and never drawn.
 
 LOOK
@@ -10,7 +10,7 @@ LOOK
 - Light: one area key from upper left (warm, 5 deg wide), one sky light whose shadows are taken from a new direction for each sample, so corners darken as they do in a room. No glow, no bloom, no particles, no lens flare.
 - Lens: 28 to 85 mm, real depth of field and real motion blur (each frame is the average of 24+ pictures taken across the shutter, the lens and the lights).
 - Worlds: morning paper (letter, trace), high noon (twelve chats), evening sun (the long wait), ochre card wall (the tower), a macro sheet (the mask), noon again (the fixes, after).
-- Type: Archivo Black for numerals, which stand on the page as cut wood and cast shadows; Barlow 600 for the few printed lines, never under 30 px. At most one line on screen.
+- Type: Archivo Black for numerals, which stand on the page as cut wood and cast shadows; Barlow 600 for the few printed lines, never under 30 px. At most one caption at a time, of two lines at most (three beside the real trace).
 - Marks: red pencil, drawn by hand on the frame: a ring, an underline, a strike. It is the only kind of callout.
 
 MOTION

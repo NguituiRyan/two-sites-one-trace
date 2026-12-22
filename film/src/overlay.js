@@ -14,6 +14,9 @@ function pencil(parent, w, h, d, width) {
   s.append(p); parent.append(s); return { s, draw: (k) => { s.style.opacity = k > 0 ? 1 : 0; p.setAttribute("stroke-dashoffset", 1 - E.io(k)); } };
 }
 
+/** A square bracket: down from the top, open to the left. */
+export const bracket = (x, top, bottom, deep = 16) => `M${x - deep} ${top}Q${x} ${top - 1} ${x} ${top + 5}Q${x + 2.5} ${(top + bottom) / 2} ${x} ${bottom - 5}Q${x} ${bottom + 1} ${x - deep} ${bottom}`;
+
 /** A real page, `k` times its size, with its top left at x, y. Marks are in the picture's own pixels. */
 export function real(src, w, h, { k, x, y, from, to, enter = "wipe", long = 0.7, push = 0, about = [0.5, 0.5], marks = [] }) {
   const d = div(`width:${w}px;height:${h}px;transform-origin:0 0;will-change:transform,clip-path;box-shadow:0 24px 70px #0b10304d;border-radius:8px;overflow:hidden`);
@@ -36,8 +39,8 @@ export function mark(shape, where, { at, to, long = 0.5, width = 7 }) {
   return (t) => { const on = t >= at && t < to; pen.s.style.visibility = on ? "visible" : "hidden"; if (!on) return; const [x, y, s = 1] = where(t); pen.s.style.transform = `translate(${x}px,${y}px) scale(${s})`; pen.draw(ramp(t, at, long)); };
 }
 /** One printed line. Words sharpen one after another, then nothing moves until it leaves. */
-export function say(text, { x, y, size = 46, colour = "#1c2350", from, to, align = "left", weight = 700, font = "Barlow", paper = true }) {
-  const d = div(`font:${weight} ${size}px/1.2 ${font},sans-serif;color:${colour};white-space:nowrap;letter-spacing:-.005em;${paper ? "background:#f7f3ea;padding:12px 26px 14px;box-shadow:0 10px 26px #0b103038;" : ""}`), words = text.split(" ").map((w, i) => { const s = document.createElement("span"); s.textContent = (i ? " " : "") + w; s.style.whiteSpace = "pre"; d.append(s); return s; });
+export function say(text, { x, y, size = 46, colour = "#1c2350", from, to, align = "left", weight = 700, font = "Barlow", paper = true, tag = false }) {
+  const d = div(`font:${weight} ${size}px/1.2 ${font},sans-serif;color:${colour};white-space:pre;letter-spacing:-.005em;${tag ? "background:#1c2350;padding:12px 26px 14px;box-shadow:0 10px 26px #0b103038;" : paper ? "background:#f7f3ea;padding:12px 26px 14px;box-shadow:0 10px 26px #0b103038;" : ""}`), words = text.split(" ").map((w, i) => { const s = document.createElement("span"); s.textContent = (i ? " " : "") + w; s.style.whiteSpace = "pre"; d.append(s); return s; });
   d.style.transform = `translate(${x}px,${y}px) translate(${align === "center" ? -50 : align === "right" ? -100 : 0}%,0)`;
   return (t) => { const on = t >= from && t < to; d.style.visibility = on ? "visible" : "hidden"; if (!on) return; const out = ramp(t, to - 0.18, 0.18); d.style.opacity = 1 - out;
     words.forEach((s, i) => { const k = ramp(t, from + i * 0.06, 0.16); s.style.opacity = k; s.style.filter = k < 1 || out ? `blur(${(1 - k) * 7 + out * 7}px)` : "none"; }); };

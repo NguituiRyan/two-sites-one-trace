@@ -84,98 +84,98 @@ Then eighty-five seconds, waiting for the parent
 to open a window that nobody needed.
 
 21
-00:00:59,950 --> 00:01:00,930
+00:01:00,450 --> 00:01:01,430
 Second bug.
 
 22
-00:01:00,970 --> 00:01:04,250
+00:01:01,470 --> 00:01:04,750
 The card promised about
 two hundred and fifty tokens.
 
 23
-00:01:04,290 --> 00:01:07,010
+00:01:04,790 --> 00:01:07,510
 The school's agent spent
 more than twelve thousand.
 
 24
-00:01:07,050 --> 00:01:08,285
+00:01:07,550 --> 00:01:08,785
 On the parent's key.
 
 25
-00:01:09,650 --> 00:01:10,520
+00:01:10,150 --> 00:01:11,020
 Third bug.
 
 26
-00:01:10,560 --> 00:01:13,000
+00:01:11,060 --> 00:01:14,500
 My own privacy mask turned up
 in the school's reply.
 
 27
-00:01:14,040 --> 00:01:18,100
+00:01:14,540 --> 00:01:18,600
 So a model had written out an account number,
 against its own rules.
 
 28
-00:01:18,140 --> 00:01:21,036
+00:01:18,640 --> 00:01:21,536
 One sentence in my instructions had asked for it.
 
 29
-00:01:21,650 --> 00:01:22,670
+00:01:22,150 --> 00:01:23,170
 The fixes.
 
 30
-00:01:22,710 --> 00:01:25,930
+00:01:23,210 --> 00:01:26,430
 Reading a list never asks the parent for anything.
 
 31
-00:01:25,970 --> 00:01:29,030
+00:01:26,470 --> 00:01:29,530
 The card states a limit,
 and the runtime keeps it.
 
 32
-00:01:29,070 --> 00:01:31,370
+00:01:29,570 --> 00:01:31,870
 And the school gets one question only:
 
 33
-00:01:31,410 --> 00:01:32,929
+00:01:31,910 --> 00:01:33,429
 is this letter real?
 
 34
-00:01:33,550 --> 00:01:35,180
+00:01:34,050 --> 00:01:35,680
 Twelve messages again.
 
 35
-00:01:35,220 --> 00:01:36,400
+00:01:35,720 --> 00:01:36,900
 Twelve answers.
 
 36
-00:01:36,440 --> 00:01:37,620
+00:01:36,940 --> 00:01:38,120
 Half the tokens.
 
 37
-00:01:37,660 --> 00:01:38,940
+00:01:38,160 --> 00:01:39,440
 No account numbers.
 
 38
-00:01:38,980 --> 00:01:41,352
+00:01:39,480 --> 00:01:41,852
 It is not faster, and the post says so.
 
 39
-00:01:42,550 --> 00:01:44,780
+00:01:43,050 --> 00:01:45,280
 With the same slow page as before,
 
 40
-00:01:44,820 --> 00:01:47,780
+00:01:45,320 --> 00:01:48,280
 the parent now gets an answer in thirty seconds.
 
 41
-00:01:47,820 --> 00:01:48,750
+00:01:48,320 --> 00:01:49,250
 One trace,
 
 42
-00:01:48,790 --> 00:01:49,720
+00:01:49,290 --> 00:01:50,220
 two websites,
 
 43
-00:01:49,760 --> 00:01:52,059
+00:01:50,260 --> 00:01:52,559
 and three bugs I could not see without it.

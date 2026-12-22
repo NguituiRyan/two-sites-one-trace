@@ -6,10 +6,11 @@ import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 const FILM = path.resolve(path.dirname(fileURLToPath(import.meta.url)), ".."), OUT = path.join(FILM, "out"), [samples = "12", what = "0"] = process.argv.slice(2);
+const WINDOWS = process.platform === "win32"; // elsewhere, Chrome draws in software: slow, but the same picture
 const TYPES = { html: "text/html", js: "text/javascript", png: "image/png", woff2: "font/woff2" }, sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const server = http.createServer((q, a) => { try { const f = path.join(FILM, decodeURIComponent(q.url.split("?")[0])); if (!f.startsWith(FILM)) throw 0; const b = readFileSync(f); a.writeHead(200, { "content-type": TYPES[f.split(".").pop()] || "application/octet-stream" }); a.end(b); } catch { a.writeHead(404); a.end(); } }).listen(0, "127.0.0.1");
 await new Promise((r) => server.once("listening", r));
-const profile = mkdtempSync(path.join(os.tmpdir(), "film-")), port = 9377, child = spawn(path.join(process.env.LOCALAPPDATA, "Google/Chrome/Application/chrome.exe"), ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1920,1080", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", "--use-angle=d3d11", "--ignore-gpu-blocklist", "about:blank"], { stdio: "ignore" });
+const profile = mkdtempSync(path.join(os.tmpdir(), "film-")), port = 9377, child = spawn(WINDOWS ? path.join(process.env.LOCALAPPDATA, "Google/Chrome/Application/chrome.exe") : "google-chrome", ["--headless=new", `--remote-debugging-port=${port}`, `--user-data-dir=${profile}`, "--window-size=1920,1080", "--no-first-run", "--no-default-browser-check", "--disable-extensions", "--mute-audio", ...(WINDOWS ? ["--use-angle=d3d11", "--ignore-gpu-blocklist"] : ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--no-sandbox"]), "about:blank"], { stdio: "ignore" });
 try {
   let tab; for (let i = 0; i < 80 && !tab; i++) { tab = await fetch(`http://127.0.0.1:${port}/json/new?about:blank`, { method: "PUT" }).then((r) => r.json(), () => null); if (!tab) await sleep(250); }
   const ws = new WebSocket(tab.webSocketDebuggerUrl), wait = new Map(); let n = 0; await new Promise((r) => (ws.onopen = r));
