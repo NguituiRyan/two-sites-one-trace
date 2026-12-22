@@ -1,15 +1,19 @@
 // Checks the two scripted-model runs that .github/workflows/check.yml makes in a real browser: one
 // chat that is answered, and one that hangs. It stops with an error at the first thing that is wrong.
 //
-//   node scripts/check.mjs scripted-model-allow scripted-model-hang
+//   node scripts/check.mjs raw/scripted-model-allow raw/scripted-model-hang
 import assert from "node:assert/strict";
 import { privateIn } from "./private.mjs";
+import { readFileSync } from "node:fs";
 import { envelopesOf, errorsIn, report, spansIn } from "./report.mjs";
+
+const { release } = JSON.parse(readFileSync(new URL("../sites/release.json", import.meta.url), "utf8"));
 
 /** What must be true of any run. Returns its parts for the checks that differ. */
 function read(name) {
   const envelopes = envelopesOf(name);
   const spans = spansIn(envelopes);
+  assert.deepEqual([...new Set(spans.map((s) => s.data["sentry.release"]))], [release], `${name}: this is a recording of another release`);
   const ids = new Set(spans.map((s) => s.data["gen_ai.conversation.id"]));
   assert.ok(ids.size === 1 && !ids.has(undefined), `${name}: every span needs the one conversation ID, found ${[...ids]}`);
   assert.ok(spans.every((s) => s.data["sentry.environment"] === "scripted-model"), `${name}: every span must say that the model is scripted`);
@@ -35,7 +39,9 @@ for (const s of inside) {
 assert.equal(good.totals.failedToolCalls, 0);
 
 const bad = read(hung);
-assert.deepEqual([bad.turn.status, bad.totals.unansweredTurns], ["error", 1]);
+assert.deepEqual([bad.turn.status, bad.turn.data["error.type"], bad.totals.unansweredTurns], ["error", "Timeout", 1]);
+const waited = bad.turn.seconds - bad.turn.data["human.wait_ms"] / 1000;
+assert.ok(Math.abs(waited - parseFloat(bad.turn.data["chat.unanswered"].match(/[\d.]+/)[0])) < 1, `closed after ${waited} seconds, without the time the card was open`);
 assert.equal(bad.errors.length, 1, "a chat that hangs must send one error");
 assert.deepEqual([bad.errors[0].contexts.trace.trace_id, bad.errors[0].contexts.trace.span_id], [bad.turn.trace, bad.turn.id], "the error must be tied to the chat's trace");
 

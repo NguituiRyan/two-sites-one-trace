@@ -88,6 +88,7 @@ No measured number changes: the two recorded turns that the tracing closed had r
 - **Late steps stay in their trace.** What a page still did after its turn was closed as hung would have started a trace of its own.
 - **Errors have better names.** A hung chat is now `Timeout`, and a visitor who closed the page is `VisitorLeft`. Both were `AgentError`.
 - **Attributes.** `gen_ai.tool.type` is gone, because Sentry has deprecated it. A model's reply no longer shows empty arguments for the tools it called. The real ones are on each tool's span.
+- **The check checks its own run.** The `check` workflow made two new chats and then read the older recordings kept in this repo, so it could not fail. It now reads what it has just recorded, and stops if that comes from another release.
 
 ## Run it
 

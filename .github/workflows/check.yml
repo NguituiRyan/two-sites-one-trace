@@ -40,11 +40,12 @@ jobs:
       - name: Print both traces
         run: |
           set -o pipefail
-          node scripts/tree.mjs scripted-model-allow | tee runs/raw/scripted-model-allow.tree.txt
-          node scripts/tree.mjs scripted-model-hang | tee runs/raw/scripted-model-hang.tree.txt
+          node scripts/tree.mjs raw/scripted-model-allow | tee runs/raw/scripted-model-allow.tree.txt
+          node scripts/tree.mjs raw/scripted-model-hang | tee runs/raw/scripted-model-hang.tree.txt
 
+      # raw/ is what this job has just recorded. Without it, the recordings kept in the repo are read.
       - name: Check both traces
-        run: node scripts/check.mjs scripted-model-allow scripted-model-hang
+        run: node scripts/check.mjs raw/scripted-model-allow raw/scripted-model-hang
 
       - uses: actions/upload-artifact@v4
         if: always()

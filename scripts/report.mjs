@@ -8,8 +8,11 @@ import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 
-/** The runs behind the post are kept in runs/envelopes. New ones go to runs/raw, which git ignores. */
-const recording = (name) => ["envelopes", "raw"].map((folder) => path.join(ROOT, "runs", folder, `${name}.jsonl`)).find(existsSync);
+/**
+ * The runs behind the post are kept in runs/envelopes. New ones go to runs/raw, which git ignores.
+ * When both folders have the name, the kept one is read. "raw/<name>" asks for the new one.
+ */
+const recording = (name) => name.startsWith("raw/") ? path.join(ROOT, "runs", `${name}.jsonl`) : ["envelopes", "raw"].map((folder) => path.join(ROOT, "runs", folder, `${name}.jsonl`)).find(existsSync);
 
 /** The text of every envelope a run sent, and the origin that sent it: { origin, envelope }. */
 export const envelopesOf = (name) => readFileSync(recording(name), "utf8").split("\n").filter(Boolean).map((line) => JSON.parse(line));
