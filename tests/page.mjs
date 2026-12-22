@@ -15,5 +15,5 @@ export async function openPage(origin, settings = {}) {
     dsn: "https://0123456789abcdef0123456789abcdef@o0.ingest.sentry.io/0", release: "karo-desk@test", ...settings,
   };
   const { follow } = await import("../tracing/agent-tracing.js");
-  return { sent, follow, bridge: globalThis.__agentTracing, leave: () => listeners.pagehide.forEach((run) => run()) };
+  return { sent, follow, bridge: globalThis.__agentTracing, flush: () => globalThis.__agentTracing.flush(), leave: () => listeners.pagehide.forEach((run) => run()) };
 }

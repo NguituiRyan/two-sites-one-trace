@@ -4,6 +4,8 @@ One visitor message, two websites, two AI agents, one [Sentry](https://sentry.io
 
 **Karo Desk** helps Kenyan parents check a school's fee letter. When a parent agrees, its agent asks the school's own agent whether the letter is real. Both agents run in the parent's browser, on the parent's own AI key. This repo traces that handoff with Sentry Agent Tracing, shows what was wrong with it, and fixes it.
 
+Three of the first twelve test chats never answered, and none of the three was in Sentry as a chat: a span is sent when it ends. The traces also showed a consent card that promised 45 to 65 times too little, and a bank account number in a model's reply.
+
 Read [the post on DEV](https://dev.to/nguitui/the-chats-that-hung-were-the-ones-missing-from-sentry-one-trace-across-two-websites-2m53) or watch [the 100-second film](https://youtu.be/fnctimqDBFU).
 
 Karo Desk's live site: https://karo-desk.vercel.app. The school, Tausi Ridge, is fictional, and so is every family and letter.
@@ -77,6 +79,16 @@ The real-model runs in `runs/` were made before this release, so their spans do 
 - **A tool call is counted once.** The school's side of a call is now `agent.frame.tool`, not a second `gen_ai.execute_tool`.
 - **A gap in the mask is closed.** Inside JSON, a code at the start of a new line was not masked. No recorded envelope holds one: `npm test` looks.
 
+## Release 2.1.1: gaps found by reading the tracing again
+
+No measured number changes: the two recorded turns that the tracing closed had really hung, and no recorded envelope holds a private code (`npm test` looks). The first three gaps have tests that failed before the fix.
+
+- **A slow reader is not a hung chat.** The runtime stops its 90-second clock while the consent card is open. The tracing's own 100 seconds did not, so a parent who took long over the card could open a false "Chat never answered" issue.
+- **The mask reads what people type.** It missed codes in small letters, a letter code without its dash, and phone numbers written `+254 712 345 678`.
+- **Late steps stay in their trace.** What a page still did after its turn was closed as hung would have started a trace of its own.
+- **Errors have better names.** A hung chat is now `Timeout`, and a visitor who closed the page is `VisitorLeft`. Both were `AgentError`.
+- **Attributes.** `gen_ai.tool.type` is gone, because Sentry has deprecated it. A model's reply no longer shows empty arguments for the tools it called. The real ones are on each tool's span.
+
 ## Run it
 
 You need Node 22 or later, Google Chrome and an Anthropic API key. A Sentry DSN is optional: without one, the envelopes are only kept in `runs/raw/`.
@@ -101,4 +113,4 @@ The page never holds the real key. A small relay on this computer adds it. Chrom
 - The agent runtime in `sites/*/runtime` is a changed copy of [nsdeploy](https://github.com/cognizant-ai-lab/nsdeploy) (Apache 2.0). `sites/*/runtime/README.md` lists the changes made before this repo. This repo's changes are in its own commits.
 - Karo Desk and Tausi Ridge were started on 21 December 2026 by the same author. They are here as they were that day, so the first commit has the bugs the traces found.
 - Everything here is under the Apache License 2.0 (`LICENSE.txt`).
-- AI disclosure: Claude Code, an AI agent, built the tracing, ran the tests and wrote the post.
+- AI disclosure: Claude Code, an AI agent, built the tracing, ran the tests and wrote the post. Codex, another AI agent, checked the numbers.

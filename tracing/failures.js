@@ -16,7 +16,9 @@ export function toolError(result) {
 /** A short, fixed name for error.type, so that failures of one kind can be counted together. */
 export function errorType(message) {
   if (/unknown tool/i.test(message)) return "UnknownTool";
-  // A partner's frame that does not open in time says "bridge unavailable".
-  if (/timed out|bridge unavailable/i.test(message)) return "Timeout";
+  // A partner's frame that does not open in time says "bridge unavailable". "Still waiting" is
+  // our own watchdog, which closed a chat that hung.
+  if (/timed out|bridge unavailable|still waiting/i.test(message)) return "Timeout";
+  if (/the visitor left/i.test(message)) return "VisitorLeft";
   return "AgentError";
 }

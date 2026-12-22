@@ -25,7 +25,8 @@ import { redact } from "./redact.js";
 const PROVIDERS = { "api.anthropic.com": "anthropic", "api.openai.com": "openai" };
 const cfg = globalThis.__TRACING__ || {};
 const site = cfg.site || location.host;
-// How long a turn may go without an answer. The runtime stops its own agents after 90 seconds.
+// How long a turn may go without an answer, not counting the time a consent card is open. The
+// runtime stops its own agents after 90 seconds, counted in the same way.
 const WATCH_MS = cfg.watchMs || 100_000;
 const LEFT = "the visitor left the page";
 
@@ -113,7 +114,6 @@ function open(e) {
   }
   if (e.kind === "tool") {
     attributes["gen_ai.tool.name"] = e.tool;
-    attributes["gen_ai.tool.type"] = e.toolKind;
     attributes["gen_ai.tool.call.id"] = e.callId;
     attributes["gen_ai.tool.call.arguments"] = redact(e.args);
   }
@@ -158,13 +158,15 @@ function announce(run, owner) {
   void Sentry.flush(2000);
 }
 
-/** A message gets 90 seconds, not counting the time a consent card is open. */
-function watch(id) {
+/** Give up on a turn after WATCH_MS. The time that a consent card is open belongs to the visitor. */
+function watch(id, wait = WATCH_MS) {
   const run = spans.get(id);
   run.watch = setTimeout(() => {
-    const cardOpen = [...spans.values()].some((s) => s.kind === "consent" && !s.done);
-    if (cardOpen) watch(id); else giveUp(id, `still waiting after ${WATCH_MS / 1000} seconds`);
-  }, WATCH_MS);
+    const now = performance.now();
+    const card = [...spans.values()].find((s) => s.kind === "consent" && !s.done && nearest(s.id, "run") === run);
+    const left = WATCH_MS - (now - run.at) + (run.waited || 0) + (card ? now - card.at : 0);
+    if (left > 0) watch(id, left); else giveUp(id, `still waiting after ${WATCH_MS / 1000} seconds`);
+  }, wait);
 }
 
 /** End a span as an error. */
@@ -187,7 +189,8 @@ function close(e) {
       "gen_ai.response.finish_reasons": JSON.stringify([e.finishReason || e.status]),
       "gen_ai.output.messages": JSON.stringify([{ role: "assistant", parts: [
         ...(entry.text ? parts(entry.text) : []),
-        ...(e.toolCalls || []).map((name) => ({ type: "tool_call", id: name, name, arguments: "{}" })),
+        // Only the names are known here. The arguments are on each call's own span.
+        ...(e.toolCalls || []).map((name) => ({ type: "tool_call", name })),
       ] }]),
       "reply.chars": e.contentChars ?? 0,
       ...(entry.first ? { "gen_ai.response.time_to_first_chunk": (entry.first - entry.at) / 1000 } : {}),
@@ -230,7 +233,7 @@ function close(e) {
   if (failure) fail(span, failure); else span.setStatus({ code: 1 });
   span.end();
   if (e.kind === "run") {
-    for (const [id, s] of spans) if (s.done) spans.delete(id);
+    for (const [id, s] of spans) if (s.done && !s.hung) spans.delete(id);
     void Sentry.flush(2000);
   }
 }
@@ -244,6 +247,9 @@ function giveUp(id, why) {
   if (!run || run.done) return;
   const below = [...spans.values()].filter((s) => !s.done && [...ancestors(s.id)].includes(run));
   run.span.setAttribute("chat.unanswered", why);
+  // The page may still finish some of these. They are kept, so that what it does then lands in
+  // this trace and not in a new one of its own.
+  for (const s of below) s.hung = true;
   // A chat that hung in front of a waiting visitor is a fault to look into, so it opens an issue.
   // A visitor may close the page at any time and for any reason, so leaving does not.
   if (why !== LEFT) openIssue(run, below.at(-1), why);
@@ -299,9 +305,9 @@ export function follow({ trace, engine, LlmClient }) {
         "consent.promised": info.est?.totalTokens || 0, ...(info.est?.limit ? { "consent.limit": info.est.limit } : {}),
       },
     });
-    const entry = { id, kind: "consent", parent: info.parentSpan, span, site: "visitor", promise: info.est?.totalTokens, limit: info.est?.limit, bill: {}, bySite: new Map() };
-    spans.set(id, entry);
     const shown = performance.now();
+    const entry = { id, kind: "consent", parent: info.parentSpan, span, site: "visitor", at: shown, promise: info.est?.totalTokens, limit: info.est?.limit, bill: {}, bySite: new Map() };
+    spans.set(id, entry);
     try {
       const decision = await ask(info);
       span.setAttribute("consent.decision", decision || "allow");

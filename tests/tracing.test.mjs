@@ -13,8 +13,15 @@ test("admission numbers, letter codes, phones, accounts and PINs are masked", ()
   for (const secret of ["0417", "K7Q4", "2266", "4471", "345", "4821"]) assert.ok(!masked.includes(secret), `${secret} survived: ${masked}`);
 });
 
+test("they are masked however a visitor types them", () => {
+  for (const typed of ["trs/g10/27/0417", "tr-k7q4", "TRK7Q4", "+254 712 345 678", "+254-712-345-678", "254 712 345 678", "0712-345-678", "pin:4821"]) {
+    assert.deepEqual(privateIn(redact(`It is ${typed}, thanks`)), [], typed);
+    assert.match(redact(`It is ${typed}, thanks`), /\[.+\], thanks|\[secret\]/, typed);
+  }
+});
+
 test("fees, dates and vote heads stay readable", () => {
-  const text = "KES 53,554 a year. Report on 11 January 2027. Development levy 5000.";
+  const text = "KES 53,554 a year. Report on 11 January 2027. Development levy 5000. Try https://school.ke/fees/2027/01/11, train, trip.";
   assert.equal(redact(text), text);
 });
 

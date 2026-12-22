@@ -10,7 +10,8 @@ import { KARO, openPage } from "./page.mjs";
 
 const trace = new TraceBus();
 const page = await openPage(KARO, { watchMs: 300 });
-page.follow({ trace, engine: {}, LlmClient });
+const engine = { onConsent: () => sleep(500) }; // a parent who reads the card for longer than the limit
+page.follow({ trace, engine, LlmClient });
 
 /** A turn whose model never replies. Returns a function that takes what has been sent so far. */
 function hang() {
@@ -18,6 +19,7 @@ function hang() {
   const run = trace.start("run", { origin: "karo.localhost:8192", input: "My PIN is 4821 and my number is 0712 345 678." });
   const agent = trace.start("agent", { parent: run, origin: "karo.localhost:8192", agent: "karo_desk" });
   trace.start("model_call", { parent: agent, model: "claude-haiku-5-5", routerHost: "api.anthropic.com" });
+  hang.agent = agent;
   return () => ({ spans: spansIn(page.sent), errors: errorsIn(page.sent), text: page.sent.map((s) => s.envelope).join("\n") });
 }
 const turnIn = (spans) => spans.find((s) => s.op === "ui.chat.turn");
@@ -44,7 +46,7 @@ test("a chat that hangs sends one error, tied to its trace, with nothing the vis
   assert.equal(error.contexts.chat.conversation, turn.data["gen_ai.conversation.id"]);
   assert.doesNotMatch(JSON.stringify(error), /PIN|0712|number is/);
   assert.deepEqual(privateIn(text), []);
-  assert.equal(turn.status, "error");
+  assert.deepEqual([turn.status, turn.data["error.type"]], ["error", "Timeout"]);
   // The next one joins the same issue.
   assert.deepEqual((await second()).errors.map((e) => e.fingerprint), [error.fingerprint]);
 });
@@ -56,4 +58,23 @@ test("a visitor who leaves gets an unanswered turn in the trace, and no issue", 
   const { spans, errors } = sent();
   assert.deepEqual([turnIn(spans).data["chat.unanswered"], turnIn(spans).status], ["the visitor left the page", "error"]);
   assert.deepEqual(errors, []);
+});
+
+test("the time a consent card is open does not count towards the limit", async () => {
+  const sent = hang();
+  await engine.onConsent({ parentSpan: hang.agent, peerLabel: "Tausi Ridge" });
+  await sleep(200); // 0.7 seconds since the start, and 0.2 without the card
+  assert.equal(turnIn(sent().spans), undefined, "a slow reader is not a hung chat");
+  await sleep(500);
+  assert.equal(sent().errors.length, 1, "it hung after the card was closed");
+});
+
+test("what a hung chat does later stays in its trace", async () => {
+  const sent = hang();
+  await sleep(600);
+  trace.end(trace.start("tool", { parent: hang.agent, tool: "late_tool", args: {} }), { status: "ok", resultPreview: "done" });
+  await sleep(50);
+  await page.flush();
+  const { spans } = sent(), late = spans.find((s) => s.op === "gen_ai.execute_tool");
+  assert.equal(late.trace, turnIn(spans).trace);
 });
