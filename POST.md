@@ -24,7 +24,7 @@ I started Karo Desk on 21 December, for another event. The tracing, the measurem
 
 {{VIDEO}}
 
-You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app). It does not send traces, because a parent's chat is not my test data. The traced copy is in the repo and runs on your own computer with your own key.
+You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app). It does not send traces, because a parent's chat is not my test data, and as I write this it still runs the old version, with the bugs below. The traced copy is in the repo and runs on your own computer with your own key.
 
 ## Code
 
@@ -61,6 +61,8 @@ Sentry.continueTrace({ sentryTrace: trace["sentry-trace"], baggage: trace.baggag
 **There is no "current span" in a browser.** Node has `AsyncLocalStorage`. Browsers do not, and here two agents can be busy at once. So nothing relies on an active span: every span is started with its parent named.
 
 Before a span is made, [`tracing/redact.js`]({{REPO}}/blob/main/tracing/redact.js) replaces letter codes, account numbers, phone numbers and PINs with labels such as `[account]`. A test fails if a recorded envelope holds one. That choice turned out to find a bug.
+
+One thing about how the data got to Sentry. A small tunnel on my laptop kept a copy of every envelope the browser sent, and I sent those copies on to Sentry afterwards with [`scripts/send.mjs`]({{REPO}}/blob/main/scripts/send.mjs). The spans are the original ones, with their original times. The same envelopes are in the repo, so you can check every number below without an account.
 
 ## What the Traces Showed
 
@@ -112,7 +114,7 @@ I also forced a limit that was too low, 5,000, to see what the parent would be t
 
 The school's agent has a clear rule: never repeat an account number. The account travels to Karo Desk by a private route that no model reads.
 
-But in 8 of the 9 handoffs, the school's reply contained `[account]`. That label is my own mask. For it to appear there, a real account number must have been in the text that a model wrote.
+But in 8 of the 9 handoffs, the school's reply contained `[account]`. That label is my own mask. For it to appear there, the full account number must have been in the text that a model wrote. (The school is made up, and so is its account. A real school's would not be.)
 
 One sentence in **Karo Desk's** instructions was to blame. It told the agent to ask the school for "the school's official fee structure and payment account", which the private route delivers anyway. So the school's agent went to its clerk, in all nine handoffs, to fetch something it was not allowed to say. Then it said it. The clerk alone was 41% of what the school spent.
 
@@ -138,7 +140,7 @@ With the same 12-second frame, the old release waited until I gave up on it. The
 
 ### What I would not claim
 
-- **It did not get faster.** The median answer took 33.0 seconds on the new release and 27.6 on the old. The old figure leaves out its three worst chats, because they never finished. I also ran all the old chats first and the new ones after them, and the laptop was busier by then.
+- **It did not get faster.** The median answer took 33.0 seconds on the new release and 27.6 on the old. The old figure leaves out its three worst chats, because they never finished. I also ran all the old chats first and the new ones after them, and the laptop was busier by then. I wanted to run both again, taking turns, but my API key had reached its monthly limit.
 - **Twelve messages are not a benchmark.** They were enough to find these bugs and to see the fixes work.
 - **The parent is a script.** The 1.5 seconds on the consent card are mine, not a person's.
 - **I can't prove why the first three chats hung.** Their traces stop at the same place as the forced one, right after **Allow**, and the tracing did not cover that step yet.
