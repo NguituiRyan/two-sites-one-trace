@@ -2,13 +2,17 @@
 name: film-stills
 on:
   workflow_dispatch:                        # by hand only: gh workflow run <file> --ref film
+    inputs:
+      small: { description: "yes: no stills, but a 1080p copy under 9.8 MB of the finished film (film/small.json)", default: "", type: string }
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: film-render
   cancel-in-progress: false
 jobs:
   stills:
+    if: inputs.small != 'yes'
     runs-on: ubuntu-24.04
     timeout-minutes: 25
     steps:
@@ -26,3 +30,24 @@ jobs:
             film/hf/assets/hits.json
           compression-level: 0
           retention-days: 7
+  small:
+    if: inputs.small == 'yes'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 28                     # 0.47 hours at most: 9.45 were used before it
+    env: { GH_TOKEN: "${{ github.token }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - run: bash film/tools/ffmpeg.sh
+      - name: Encode
+        run: |
+          mkdir -p /tmp/in small; gh run download "$(jq -r .run film/small.json)" -n film -D /tmp/in; ls -l /tmp/in
+          timeout 1440 bash film/tools/small_av1.sh /tmp/in/film.mp4 small/film-upload.mp4 "$(jq -r .seconds film/small.json)"
+      - uses: actions/upload-artifact@v4    # the copy first, so nothing after it can lose it
+        if: always()
+        with: { name: small, path: small, compression-level: 0, retention-days: 14 }
+      - name: Compare
+        continue-on-error: true
+        run: timeout 150 bash film/tools/compare_small.sh /tmp/in/film.mp4 small/film-upload.mp4 pairs "$(jq -r .compare film/small.json)"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pairs, path: pairs, compression-level: 0, retention-days: 7 }
