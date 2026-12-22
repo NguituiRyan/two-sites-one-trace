@@ -93,10 +93,10 @@ export function print(text, size, colour, font = "700 200px Barlow", align = "le
 }
 
 /** The spans of one chat as blocks: x is time, z is the row in Sentry's list. */
-export function blocks(rows, { pitch, thick, label = 0, thin = 0.06 }) {
+export function blocks(rows, { pitch, thick, label = 0, thin = 0.06, inset = () => 0 }) {
   return rows.map((r, i) => {
     const w = Math.max(r.seconds, thin * (thick / 0.47)), m = box(w, thick, thick, INK[r.site], thick * 0.085); m.position.set(r.from + w / 2, thick / 2, i * pitch); m.userData = { ...r, w, i };
-    if (label) { const p = print(r.label, label, r.site === "school" ? "#3a2500" : "#fff6e6"); if (p.userData.wide < w - thick * 0.5) { p.position.set(-w / 2 + thick * 0.35, 0, thick / 2 + 0.004); m.add(p); } } return m;
+    if (label) { const p = print(r.label, label, r.site === "school" ? "#3a2500" : "#fff6e6"); if (p.userData.wide < w - thick * 0.5) { p.position.set(-w / 2 + thick * 0.35 + inset(r), 0, thick / 2 + 0.004); m.add(p); } } return m;
   });
 }
 /** Drop a thing onto the page so that it lands at time `at`. */

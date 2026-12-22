@@ -116,11 +116,11 @@ fade = np.ones(N); k = int(2.2 * RATE); fade[-k:] = np.linspace(1, 0, k) ** 1.5;
 
 # ---- the bed steps back while somebody is speaking ----
 level = sosfilt(butter(1, 3, "low", fs=RATE, output="sos"), spoken); level = np.clip(level / (np.percentile(level[level > 1e-4], 60) + 1e-9), 0, 1)
-duck = 1 - .62 * level
+duck = 1 - .68 * level
 rms = lambda x: np.sqrt(np.mean(x[np.abs(x).max(axis=1) > 1e-3] ** 2))
-music *= rms(voice) / rms(music) * 10 ** (-13 / 20)
-mix = voice + effects * (rms(voice) * 6.0) * (1 - .25 * level)[:, None] + music * duck[:, None]
-mix = np.tanh(mix / np.abs(mix).max() * 1.15) * .8
+music *= rms(voice) / rms(music) * 10 ** (-17 / 20)
+mix = voice + effects * (rms(voice) * 4.6) * (1 - .45 * level)[:, None] + music * duck[:, None]
+mix = np.tanh(mix / np.abs(mix).max() * 1.8) * .8
 
 raw = FILM / "out/mix.wav"; raw.parent.mkdir(exist_ok=True)
 with wave.open(str(raw), "wb") as w:
@@ -128,5 +128,11 @@ with wave.open(str(raw), "wb") as w:
 probe = subprocess.run(["ffmpeg", "-hide_banner", "-i", str(raw), "-af", "loudnorm=I=-16:TP=-1.5:LRA=11:print_format=json", "-f", "null", "-"], capture_output=True, text=True).stderr
 m = json.loads(probe[probe.rindex("{"):])
 subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(raw), "-af", f"loudnorm=I=-16:TP=-1.5:LRA=11:measured_I={m['input_i']}:measured_TP={m['input_tp']}:measured_LRA={m['input_lra']}:measured_thresh={m['input_thresh']}:offset={m['target_offset']}:linear=true", "-ar", str(RATE), "-c:a", "pcm_s16le", str(FILM / "assets/sound.wav")], check=True)
-for name, x in (("voice", voice), ("effects", effects * rms(voice) * 6), ("music under the voice", music * duck[:, None])): print(f"{name:24s} {20 * np.log10(rms(x)):6.1f} dB rms, peak {20 * np.log10(np.abs(x).max()):6.1f}")
+for name, x in (("voice", voice), ("effects", effects * rms(voice) * 4.6), ("music under the voice", music * duck[:, None])): print(f"{name:24s} {20 * np.log10(rms(x)):6.1f} dB rms, peak {20 * np.log10(np.abs(x).max()):6.1f}")
 print("before", m["input_i"], "LUFS; length", round(LENGTH, 2), "s")
+
+# How clearly is each line heard? The voice should stand at least 10 dB above everything else.
+rest = (mix - voice * float((voice * mix).sum() / (voice * voice).sum())).mean(1); clean = voice.mean(1) * float((voice * mix).sum() / (voice * voice).sum())
+for name, start, long in plan:
+    a, b = int(start * RATE), int((start + long) * RATE); s = spoken[a:b] > .01
+    print(f"{name:8s} voice {10 * np.log10((clean[a:b][s] ** 2).sum() / (rest[a:b][s] ** 2).sum()):5.1f} dB above the rest")
