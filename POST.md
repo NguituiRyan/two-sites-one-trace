@@ -25,7 +25,7 @@ I started Karo Desk on 21 December, for another event. The tracing, the measurem
 
 {% youtube fnctimqDBFU %}
 
-You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app). It does not send traces, because a parent's chat is not my test data, and as I write this it still runs the old version, with the bugs below. The traced copy is in the repo and runs on your own computer with your own key.
+You can try the live site at [karo-desk.vercel.app](https://karo-desk.vercel.app). It does not send traces, because a parent's chat is not my test data. When I published this post, it still ran the old version, with the bugs below. The three fixes went live there the same day. The traced copy is in the repo and runs on your own computer with your own key.
 
 ## Code
 
