@@ -1,0 +1,17 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Cover</title>
+<style>
+body{margin:0;width:1000px;height:420px;overflow:hidden;position:relative;color:#1c2350;background:repeating-linear-gradient(#fbfcff 0 27px,#dfe6f6 27px 28px);font:17px "Segoe UI",sans-serif}
+body:before{content:"";position:absolute;left:44px;top:0;bottom:0;width:2px;background:#f0a9b4}
+h1{position:absolute;left:68px;top:34px;margin:0;width:600px;font:700 45px/1.12 Georgia,serif;color:#2b388f}
+p{position:absolute;left:68px;bottom:26px;margin:0;font-size:19px}
+.chats{position:absolute;right:40px;top:34px;width:250px;display:grid;gap:8px}
+.chats div{height:21px;border-radius:4px;background:#2b388f}.chats .hung{background:none;border:2px dashed #c8324a;box-sizing:border-box;color:#c8324a;font:600 14px/17px "Segoe UI";padding-left:8px}
+</style>
+<h1>The chats that hung were the ones missing from Sentry</h1>
+<p>One trace across two websites and two agents</p>
+<div class="chats"></div>
+<script>
+// The 12 recorded chats, in order. Length is the time to an answer. The dashed ones never answered.
+const chats = [21.9, 0, 23.3, 25.8, 31.2, 29.1, 0, 35.1, 27.6, 37.4, 0, 22.5];
+document.querySelector(".chats").innerHTML = chats.map((s) => s ? `<div style="width:${(s / 37.4) * 100}%"></div>` : `<div class="hung">no trace of an answer</div>`).join("");
+</script></html>
