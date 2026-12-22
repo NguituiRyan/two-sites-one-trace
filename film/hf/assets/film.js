@@ -31748,7 +31748,7 @@ void main() {
       promised = disc(1.5, DISC, INK.karo);
       promised.position.set(-4.6, 0, 0);
       spent = tower(12686, INK.school, 1.6);
-      n252 = at(cut("252", 0.95, 0.34, INK.karo), -5.65, DISC, 0);
+      n252 = at(cut("252", 0.85, 0.34, INK.karo), -6.05, DISC, 0.2);
       n12k = at(cut("12,686", 1.4, 0.5, INK.school), -8.1, 11.35, -2.3);
       n12k.add(at(cut("tokens", 0.8, 0.3, INK.school), 0.05, -1.45, 0));
       pocket3 = at(phone("assets/shots/card-before.png", 2.5, 3.5), -1.55, 1.98, 0.9);
@@ -31822,7 +31822,7 @@ void main() {
       asked.rotation.x = -Math.PI / 2;
       asked.position.z = 60;
       reply.add(asked);
-      zero = cut("0 account numbers", 1.75, 0.7, INK.karo);
+      zero = cut("0 account numbers", 1.7, 0.7, INK.karo);
       none = room(page({}), at(zero, -zero.userData.wide / 2, 0, 0));
       slow = room(page({ margin: 0 }));
       [[27.6, 0, "before"], [33, 5.4, "after"]].forEach(([s, z, word]) => {
@@ -31834,28 +31834,28 @@ void main() {
         slow.add(b, at(cut(`${s.toFixed(1)} s`, 1.9, 0.6, INK.karo, { track: 24 }), s + 1.5, 0, z + 0.4));
       });
       DEEP = true;
-      TALL = 4.2;
+      TALL = 6;
       two = room(page({ margin: 0 }));
       rows2 = [data_default.hang, data_default.fixed].map((c, i) => steps(c.rows).map((r) => {
         const T = TALL, w = Math.max(r.seconds, 0.12), m = box(w, T, T, INK[r.site], 0.16);
-        m.position.set(r.from + w / 2, T / 2, i * 13);
+        m.position.set(r.from + w / 2, T / 2, i * 16);
         m.userData = { ...r, w };
         const word = r.site === "wait" && r.seconds > 60 ? "before: waiting for a click" : r.label === "hidden page" && i ? "after" : null;
         if (word) {
-          const p = print(word, 2.7, "#fff6e6");
+          const p = print(word, 3.7, "#fff6e6");
           p.position.set(-w / 2 + 1.2, 0, T / 2 + 5e-3);
           m.add(p);
         }
         two.add(m);
         return m;
       }));
-      n30 = at(cut("30 s", 4.2, 1.3, INK.karo), 32.4, 0, 14.2);
-      n100 = at(cut("no answer", 3, 1.1, INK.wait), 102, 0, 1);
+      n30 = at(cut("30 s", 6, 1.6, INK.karo), 32.6, 0, 17);
+      n100 = at(cut("no answer", 3.2, 1.2, INK.wait), 102, 0, 1);
       two.add(n30, n100);
       for (let s = 10; s <= 100; s += 10) {
         const p = print(`${s} s`, 2.2, "#5f7fb4");
         p.rotation.x = -Math.PI / 2;
-        p.position.set(s + 0.3, 0.01, 5);
+        p.position.set(s + 0.3, 0.01, 6);
         two.add(p);
       }
       LINES = [["One trace.", INK.karo], ["Two websites.", INK.school], ["Three bugs.", INK.wait]].map(([w, c]) => cut(w, 1.75, 0.62, c));
@@ -31963,7 +31963,7 @@ void main() {
           hit(V2(8.6), "tick", 0.7);
           hit(V2(11.5), "low", 0.8);
           hit(16.75, "clack", 1);
-          return { room: long, glass: [say("Bug 1: the hang", TAG(0.15, 2.7)), say("The page is delayed by 12 s. The app gave up at 10.", { x: 120, y: 925, size: 46, from: 3.9, to: 7 }), say("Waiting for a click: 1.43 min, over 85 s", { x: 1800, y: 945, size: 46, align: "right", from: 17.4, to: 19.15 }), say("opening a hidden page", { x: 120, y: 262, size: 46, from: V2(8.55), to: V2(11.5) }), say("waiting for a click", { x: 120, y: 262, size: 46, from: V2(11.5), to: 15.5 }), count((t) => head(t) - 4.43, { x: 120, y: 96, colour: INK.karo, from: V2(8.55), to: V2(11.5), unit: "s" }), count((t) => Math.max(0, head(t) - 14.44), { x: 120, y: 96, from: V2(11.5), to: 15.5, unit: "s" }), mark(ring(0, 0, 160, 22, 6), (t) => cardPlace(cam(t), new Vector3(109, 3.38, zw + 0.02), 12.4, 6.16, 171, 108, 346, 172), { at: 16, to: 16.75, long: 0.4, width: 2 }), real("assets/shots/sentry-hang.png", 1461, 600, { k, x, y, from: 16.75, to: 19.22, enter: "cut", zoom: { at: 17.75, long: 0.7, by: 1.55, on: [965, 520], to: [960, 560] }, marks: [{ d: ring(822, 534.5, 62, 17, 7), at: 17, long: 0.35 }, { d: ring(1425, 558.5, 32, 16, 8), at: 17.45, long: 0.35 }] })], at: (t) => {
+          return { room: long, glass: [say("Bug 1: the hang", TAG(0.15, 2.7)), say("The page is delayed by 12 s. The app gave up at 10.", { x: 120, y: 925, size: 46, from: 3.9, to: 7 }), say("Waiting for a click: 1.43 min, over 85 s", { x: 1800, y: 945, size: 46, align: "right", from: 17.4, to: 19.15 }), say("opening a hidden page", { x: 120, y: 262, size: 46, from: V2(8.55), to: V2(11.5) }), say("waiting for a click", { x: 120, y: 262, size: 46, from: V2(11.5), to: 15.5 }), count((t) => head(t) - 4.43, { x: 120, y: 96, colour: INK.karo, from: V2(8.55), to: V2(11.5), unit: "s" }), count((t) => Math.max(0, head(t) - 14.44), { x: 120, y: 96, from: V2(11.5), to: 15.5, unit: "s" }), mark(ring(0, 0, 160, 22, 6), (t) => cardPlace(cam(t), new Vector3(109, 3.38, zw + 0.02), 12.4, 6.16, 171, 108, 346, 172), { at: 16, to: 16.75, long: 0.4, width: 2 }), real("assets/shots/sentry-hang.png", 1461, 600, { k, x, y, from: 16.75, to: 19.22, enter: "cut", zoom: { at: 17.75, long: 0.7, by: 1.55, on: [965, 520], to: [960, 775] }, marks: [{ d: ring(822, 534.5, 62, 17, 7), at: 17, long: 0.35 }, { d: ring(1425, 558.5, 32, 16, 8), at: 17.45, long: 0.35 }] })], at: (t) => {
             shrink(0);
             const q = E.io(ramp(t, 0.3, 2.45));
             hang[0].position.x = data_default.hang.total / 2 - (1 - q) * 130;
@@ -32020,7 +32020,7 @@ void main() {
           } };
         },
         fixes() {
-          const a = path([[0, { at: [50, 2, 30], px: 18, az: -30, el: 26, fov: 32, f: 0 }], [2.2, { at: [48, 2, 30], px: 18.5, az: -28, el: 28, fov: 32 }], [4, { at: [20, 1, 26.5], px: 47, az: -22, el: 37, fov: 32 }], [4.65, { at: [20, 1, 26.5], px: 47.5, az: -21.5, el: 37, fov: 32 }]]), b = path([[4.65, { at: [-2.6, 4.2, 6.5], px: 124, az: 0, el: 0, fov: 32, f: 0.3 }], [6, { at: [-2.6, 4.2, 6.5], px: 126, az: 0, el: 0, fov: 32, f: 0.3 }], [7.4, { at: [0.9, 9.2, 0], px: 63, az: -8, el: 5, fov: 32, f: 0.12 }], [7.8, { at: [0.9, 9.2, 0], px: 63, az: -8, el: 5, fov: 32, f: 0.12 }]]), c = path([[7.77, { at: [49, 4.2, 2.4], px: 46, az: -9, el: 14, fov: 32, f: 0.06 }], [9.9, { at: [59, 1.6, 4.6], px: 130, az: 3, el: 23, fov: 32, f: 0.1 }], [12, { at: [59, 1.6, 4.6], px: 133, az: 6, el: 22, fov: 32 }]]);
+          const a = path([[0, { at: [50, 2, 30], px: 18, az: -30, el: 26, fov: 32, f: 0 }], [2.2, { at: [48, 2, 30], px: 18.5, az: -28, el: 28, fov: 32 }], [4, { at: [20, 1, 26.5], px: 47, az: -22, el: 37, fov: 32 }], [4.65, { at: [20, 1, 26.5], px: 47.5, az: -21.5, el: 37, fov: 32 }]]), b = path([[4.65, { at: [-2.6, 4.2, 6.5], px: 124, az: 0, el: 0, fov: 32, f: 0.3 }], [6, { at: [-2.6, 4.2, 6.5], px: 126, az: 0, el: 0, fov: 32, f: 0.3 }], [7.4, { at: [0.9, 9.4, 0], px: 57, az: -8, el: 5, fov: 32, f: 0.12 }], [7.8, { at: [0.9, 9.4, 0], px: 57, az: -8, el: 5, fov: 32, f: 0.12 }]]), c = path([[7.77, { at: [49, 4.2, 2.4], px: 46, az: -9, el: 14, fov: 32, f: 0.06 }], [9.9, { at: [59, 1.6, 4.6], px: 130, az: 3, el: 23, fov: 32, f: 0.1 }], [12, { at: [59, 1.6, 4.6], px: 133, az: 6, el: 22, fov: 32 }]]);
           hit(1.45, "air", 0.6);
           hit(4.65, "clack", 0.8);
           hit(7, "clack", 0.9);
@@ -32065,8 +32065,8 @@ void main() {
           } };
         },
         after() {
-          const P = 3.24, N = 5.7, S = 7, F = 10.2;
-          const a = path([[0, { at: [18.5, 0, 15.4], px: 30, az: -24, el: 40, fov: 30 }], [P + 0.1, { at: [19.2, 0, 15.6], px: 29.6, az: -21, el: 41, fov: 30 }]]), b = path([[P, { at: [0, 7.5, 0], px: 66, az: -10, el: 5, fov: 30 }], [N, { at: [0, 7.5, 0], px: 67, az: -5, el: 5, fov: 30 }]]), c = path([[N - 0.1, { at: [0, 1, 0], px: 80, az: -14, el: 20, fov: 32, f: 0.15 }], [S, { at: [0, 1, 0], px: 82, az: -10, el: 19, fov: 32 }]]), d = path([[S - 0.1, { at: [19.5, 0.8, 2.6], px: 36, az: -18, el: 31, fov: 30, f: 0.06 }], [F, { at: [21.5, 0.8, 2.6], px: 37, az: -11, el: 33, fov: 30 }]]);
+          const P = 3.2, N = 5.75, S = 7.18, F = 10.2;
+          const a = path([[0, { at: [18.5, 0, 15.4], px: 30, az: -24, el: 40, fov: 30 }], [P + 0.1, { at: [19.2, 0, 15.6], px: 29.6, az: -21, el: 41, fov: 30 }]]), b = path([[P, { at: [0.6, 6.9, 0], px: 62, az: -10, el: 5, fov: 30 }], [N, { at: [0.6, 6.9, 0], px: 63, az: -5, el: 5, fov: 30 }]]), c = path([[N - 0.1, { at: [0, 0.6, 0], px: 1, az: -9, el: 20, fov: 30, f: 0.1 }], [S, { at: [0, 0.6, 0], px: 1.03, az: -6, el: 19, fov: 30 }]].map(([t, k]) => [t, { ...k, px: k.px * 1560 / zero.userData.wide }])), d = path([[S - 0.1, { at: [19.5, 0.8, 2.6], px: 36, az: -18, el: 31, fov: 30, f: 0.06 }], [F, { at: [21.5, 0.8, 2.6], px: 37, az: -11, el: 33, fov: 30 }]]);
           for (let i = 0; i < 12; i++) hit(1 + i * 0.09, "clack", 0.7);
           hit(2.15, "clack", 0.9);
           hit(P, "clack", 0.8);
@@ -32091,7 +32091,7 @@ void main() {
           } };
         },
         end() {
-          const a = path([[0, { at: [59, 0, 7], px: 14.6, az: -9, el: 34, fov: 28, f: 0 }], [3.95, { at: [61, 0, 7], px: 14.1, az: -6, el: 37, fov: 28, f: 0 }]]), b = path([[5.5, { at: [0, 0, 1.5], px: 78, az: 0, el: 56, fov: 26, f: 0 }], [13.3, { at: [0, 0, 1.5], px: 78, az: 0, el: 56, fov: 26 }]]), k = 1.26, x = (1920 - 1461 * k) / 2, y = (1080 - 799 * k) / 2, when = [5.72, 6.68, 7.66];
+          const a = path([[0, { at: [59.5, 1, 6.5], px: 14.6, az: -9, el: 30, fov: 28, f: 0 }], [3.95, { at: [61, 1, 6.5], px: 14.2, az: -6, el: 33, fov: 28, f: 0 }]]), b = path([[5.5, { at: [0, 0, 1.5], px: 78, az: 0, el: 56, fov: 26, f: 0 }], [13.3, { at: [0, 0, 1.5], px: 78, az: 0, el: 56, fov: 26 }]]), k = 1.26, x = (1920 - 1461 * k) / 2, y = (1080 - 799 * k) / 2, when = [5.72, 6.68, 7.66];
           rows2[1].forEach((m, i) => {
             if (m.userData.seconds > 0.4) hit(0.7 + m.userData.from * 0.075, "clack", 0.6);
           });
@@ -32102,7 +32102,7 @@ void main() {
             m.rotation.x = -0.62;
             m.position.set(-m.userData.wide / 2, 0, -2.5 + i * 2.95);
           });
-          return { room: (t) => t < 5.45 ? two : last, glass: [say("Slow page: now it answers", { x: 120, y: 925, size: 50, from: 0.3, to: 3.9 }), real("assets/shots/sentry-fixed.png", 1461, 799, { k, x, y, from: 3.95, to: 5.45, enter: "cut", zoom: { at: 4.45, long: 0.6, by: 1.7, on: [1271, 73], to: [1440, 260] }, marks: [{ d: ring(1271, 73, 38, 18, 12), at: 4.15, long: 0.35 }] }), say("github.com/NguituiRyan/two-sites-one-trace", { x: 960, y: 812, size: 46, align: "center", from: 8.7, to: 14, paper: false }), say("Real runs on Claude Haiku 5.5, traced with Sentry. The school, the family and the letter are made up.", { x: 960, y: 896, size: 31, align: "center", from: 9.2, to: 14, colour: "#3c4a78", paper: false }), say("Built and filmed by Claude Code, an AI agent, for Ryan Nguitui. Synthetic voice: Kokoro. Music made in code.", { x: 960, y: 942, size: 31, align: "center", from: 9.5, to: 14, colour: "#3c4a78", paper: false })], at: (t) => {
+          return { room: (t) => t < 5.45 ? two : last, glass: [say("Slow page: now it answers", { x: 120, y: 890, size: 58, from: 0.3, to: 3.9 }), real("assets/shots/sentry-fixed.png", 1461, 799, { k, x, y, from: 3.95, to: 5.45, enter: "cut", zoom: { at: 4.45, long: 0.6, by: 1.7, on: [1271, 73], to: [1440, 260] }, marks: [{ d: ring(1271, 73, 38, 18, 12), at: 4.15, long: 0.35 }] }), say("github.com/NguituiRyan/two-sites-one-trace", { x: 960, y: 812, size: 46, align: "center", from: 8.7, to: 14, paper: false }), say("Real runs on Claude Haiku 5.5, traced with Sentry. The school, the family and the letter are made up.", { x: 960, y: 896, size: 31, align: "center", from: 9.2, to: 14, colour: "#3c4a78", paper: false }), say("Built and filmed by Claude Code, an AI agent, for Ryan Nguitui. Synthetic voice: Kokoro. Music made in code.", { x: 960, y: 942, size: 31, align: "center", from: 9.5, to: 14, colour: "#3c4a78", paper: false })], at: (t) => {
             if (t < 5.45) {
               rows2[0].forEach((m) => m.visible = true);
               rows2[1].forEach((m) => drop(m, TALL / 2, t, 0.7 + m.userData.from * 0.075, 5));
